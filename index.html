@@ -223,7 +223,7 @@
   nav button i { display:block; font-style:normal; line-height:0; }
   nav button svg.ic { width:24px; height:24px; vertical-align:0; }
   nav button.on { color:var(--brand-purple); }
-  nav button[data-tab=msg] { flex:1.35; }
+  nav button { flex:1 1 auto; }
   @media (max-width: 400px) { nav button { font-size:11px; padding-left:0; padding-right:0; } }
   .badge { position:absolute; top:6px; left:calc(50% + 6px); min-width:18px; height:18px; padding:0 5px; border-radius:var(--radius-pill);
            background:var(--brand-magenta); color:var(--surface); font-size:11px; line-height:18px; font-weight:700; font-variant-numeric:tabular-nums; }
@@ -252,6 +252,41 @@
            background:var(--ink); color:var(--bg-warm); padding:var(--space-3) var(--space-5); border-radius:var(--radius-md);
            font-size:15px; font-weight:600; z-index:20; max-width:90vw; text-align:center; box-shadow:var(--shadow-raised); }
 
+  /* ---------- Головна ---------- */
+  header .hello { margin-top:var(--space-4); }
+  header .hello span { display:block; font-size:13px; line-height:18px; opacity:.8; }
+  header .hello span::first-letter { text-transform:uppercase; }
+  header .hello b { display:block; margin-top:var(--space-1); font-family:var(--font-heading); font-weight:800; font-size:32px; line-height:38px; }
+  .quick { display:flex; align-items:center; gap:var(--space-4); margin-bottom:var(--space-8); }
+  .myqr { width:76px; height:76px; flex:none; border:0; border-radius:var(--radius-md); background:var(--brand-orange); color:var(--ink);
+          display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-1);
+          font-size:13px; line-height:18px; font-weight:700; box-shadow:var(--shadow-card); transition:transform .15s var(--ease); }
+  .myqr:active { transform:scale(.98); }
+  .myqr svg.ic { width:28px; height:28px; vertical-align:0; }
+  .quick b { display:block; font-size:15px; }
+  .quick span { display:block; font-size:13px; line-height:18px; color:var(--ink-muted); }
+  .news { cursor:pointer; position:relative; overflow:hidden; }
+  .news.pinned { box-shadow:inset 0 4px 0 var(--brand-magenta), var(--shadow-card); }
+  .news .pin { display:flex; align-items:center; gap:6px; font-size:12px; line-height:16px; font-weight:700; color:var(--brand-magenta);
+               text-transform:uppercase; letter-spacing:.04em; margin-bottom:var(--space-2); }
+  .news .pin svg.ic { width:14px; height:14px; vertical-align:0; }
+  .news .nph { display:block; width:calc(100% + 2 * var(--space-4)); margin:calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-3);
+               aspect-ratio:16/9; object-fit:cover; background:var(--bg-warm); }
+  .news.pinned .nph { margin-top:calc(-1 * var(--space-4) + 4px); }
+  .news .imp { display:inline-block; margin-bottom:var(--space-2); padding:2px var(--space-3); border-radius:var(--radius-pill);
+               background:var(--brand-pink); color:var(--ink); font-size:12px; line-height:16px; font-weight:700; }
+  .news h3 { font-family:var(--font-heading); font-weight:800; font-size:20px; line-height:26px; }
+  .news .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--brand-pink); margin-right:var(--space-2); vertical-align:4px; }
+  .news .ntxt { margin-top:var(--space-2); font-size:15px; line-height:22px; white-space:pre-wrap; max-width:65ch;
+                display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .news.open .ntxt { display:block; -webkit-line-clamp:unset; }
+  .news .more { margin-top:var(--space-1); font-size:13px; font-weight:600; color:var(--brand-magenta); }
+  .news.open .more { display:none; }
+  .news .nmeta { margin-top:var(--space-3); font-size:12px; line-height:16px; color:var(--ink-muted); font-weight:500; }
+  .news .nack { margin-top:var(--space-3); }
+  .news .acked { margin-top:var(--space-3); display:inline-block; padding:var(--space-1) var(--space-3); border-radius:var(--radius-pill);
+                 background:var(--brand-lime); color:var(--ink); font-size:13px; line-height:18px; font-weight:600; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; }
   }
@@ -270,6 +305,8 @@
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
   <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M9 10.8V4h6v6.8l3 3.2v2H6v-2z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
 </svg>
 
@@ -297,11 +334,22 @@
       <button class="menu" id="menuBtn" aria-label="Меню"><svg class="ic"><use href="#i-more"/></svg></button>
     </div>
     <div class="who"><b id="hName"></b><span id="hDept"></span></div>
+    <div class="hello hidden" id="hHello"><span id="hDate"></span><b id="hGreet"></b></div>
   </header>
   <div class="offline hidden" id="offline">Немає інтернету — показано збережені дані</div>
 
+  <!-- Головна: привітання + новини -->
+  <section id="tab-home" class="hidden">
+    <div class="quick">
+      <button class="myqr" id="homeQr"><svg class="ic"><use href="#i-qr"/></svg>Мій QR</button>
+      <div><b>Відмітитись</b><span>Покажіть QR-код камері термінала при приході та при виході</span></div>
+    </div>
+    <h2>Новини</h2>
+    <div id="newsList"></div>
+  </section>
+
   <!-- QR -->
-  <section id="tab-qr">
+  <section id="tab-qr" class="hidden">
     <div class="qrbox">
       <div class="qrcard">
         <div id="qr"></div>
@@ -357,7 +405,8 @@
   </section>
 
   <nav>
-    <button data-tab="qr" class="on"><i><svg class="ic"><use href="#i-qr"/></svg></i>QR</button>
+    <button data-tab="home" class="on"><i><svg class="ic"><use href="#i-home"/></svg></i>Головна<span class="badge hidden" id="homeBadge"></span></button>
+    <button data-tab="qr"><i><svg class="ic"><use href="#i-qr"/></svg></i>QR</button>
     <button data-tab="marks"><i><svg class="ic"><use href="#i-clock"/></svg></i>Відмітки</button>
     <button data-tab="pay"><i><svg class="ic"><use href="#i-wallet"/></svg></i>ЗП</button>
     <button data-tab="msg"><i><svg class="ic"><use href="#i-msg"/></svg></i>Повідомлення<span class="badge hidden" id="navBadge"></span></button>
@@ -451,7 +500,7 @@ const VAPID_KEY = "BFRUsT6uT_kVoQhqg1yS8avXg9MlTSs3FDXyEm4EyT-cZ3FvAJYw3CprpzzFA
 // =========================================================
 
 const $ = id => document.getElementById(id);
-const LS = { tok:'snews_token', me:'snews_me', marks:'snews_marks', msg:'snews_msg', ap:'snews_ap', pay:'snews_pay', fcm:'snews_fcm', inbox:'snews_inbox' };
+const LS = { tok:'snews_token', me:'snews_me', marks:'snews_marks', msg:'snews_msg', ap:'snews_ap', pay:'snews_pay', fcm:'snews_fcm', inbox:'snews_inbox', news:'snews_news' };
 const store = { get:k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } },
                 set:(k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
 let token = store.get(LS.tok);
@@ -502,8 +551,8 @@ function showMain() {
   $('login').classList.add('hidden'); $('main').classList.remove('hidden');
   renderHeader(); renderQR();
   renderMarks(store.get(LS.marks)); renderMsgs(store.get(LS.msg)); renderAppeals(store.get(LS.ap)); renderPay(store.get(LS.pay));
-  renderInbox(store.get(LS.inbox));
-  openTab((location.hash || '#qr').slice(1));
+  renderInbox(store.get(LS.inbox)); renderNews(store.get(LS.news));
+  openTab((location.hash || '#home').slice(1));
   refresh();
   setupPush(false);
 }
@@ -514,6 +563,7 @@ function renderHeader() {
   $('mName').textContent = me.name || '';
   $('mInfo').innerHTML = [me.position && 'Посада: ' + esc(me.position), me.dept && 'Відділ: ' + esc(me.dept),
                           me.hired && 'Працює з ' + esc(me.hired), 'Код: ' + esc(me.code)].filter(Boolean).join('<br>');
+  renderHello();
 }
 
 function renderQR() {
@@ -524,6 +574,7 @@ function renderQR() {
 }
 
 async function refresh() {
+  loadNews();
   try {
     const [m, marks, msgs, aps, pay] = await Promise.all([
       api('me'), api('mymarks', { days: 31 }), api('messages'), api('appeals'), api('payslips')
@@ -545,11 +596,116 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => openTab(b
 function openTab(t) {
   if (t === 'appeal') { t = 'msg'; seg('ap'); }
   if (t === 'inbox') { t = 'work'; wkSegTo('in'); }
-  if (!['qr','marks','pay','msg','work'].includes(t)) t = 'qr';
-  ['qr','marks','pay','msg','work'].forEach(x => $('tab-' + x).classList.toggle('hidden', x !== t));
+  if (!['home','qr','marks','pay','msg','work'].includes(t)) t = 'home';
+  $('hHello').classList.toggle('hidden', t !== 'home');
+  document.querySelector('header .who').classList.toggle('hidden', t === 'home');
+  if (t === 'home') renderHello();
+  ['home','qr','marks','pay','msg','work'].forEach(x => $('tab-' + x).classList.toggle('hidden', x !== t));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   history.replaceState(null, '', '#' + t);
   window.scrollTo(0, 0);
+}
+
+// ---------- головна: привітання ----------
+const MONTHS = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const WDAYS = ['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
+function firstName() {
+  if (me && me.firstName) return String(me.firstName);
+  const w = String((me && me.name) || '').trim().split(/\s+/).filter(Boolean);
+  if (w.length >= 3) return w[1];                       // Прізвище Ім'я По батькові
+  if (w.length === 2) return /(енко|ук|юк|чук|ський|цький|ська|цька|ов|ова|ев|ева|єв|єва|ін|іна|їн|їна|ич)$/i.test(w[0]) ? w[1] : w[0];
+  return w[0] || '';
+}
+function vocative(n) {                                   // кличний відмінок: Олена → Олено, Іван → Іване
+  if (!n) return '';
+  n = n.charAt(0).toUpperCase() + n.slice(1).toLowerCase();
+  const low = n.toLowerCase();
+  const SPECIAL = { 'ілля':'Ілле', 'лев':'Леве', 'павло':'Павле' };
+  if (SPECIAL[low]) return SPECIAL[low];
+  if (/ія$/.test(low)) return n.slice(0, -1) + 'є';
+  if (/я$/.test(low))  return n.slice(0, -1) + 'ю';
+  if (/а$/.test(low))  return n.slice(0, -1) + 'о';
+  if (/ко$/.test(low)) return n.slice(0, -1) + 'у';
+  if (/о$/.test(low))  return n.slice(0, -1) + 'е';
+  if (/[йь]$/.test(low)) return n.slice(0, -1) + 'ю';
+  if (/г$/.test(low))  return n.slice(0, -1) + 'же';
+  if (/к$/.test(low))  return n + 'у';
+  if (/[бвдзлмнпрстфхц]$/.test(low)) return n + 'е';
+  return n;
+}
+function renderHello() {
+  if (!me) return;
+  const d = new Date(), h = d.getHours();
+  const g = h >= 5 && h < 12 ? 'Добрий ранок' : h >= 12 && h < 18 ? 'Добрий день' : 'Добрий вечір';
+  const n = vocative(firstName());
+  $('hGreet').textContent = n ? g + ', ' + n : g;
+  $('hDate').textContent = WDAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + (me.dept ? ' · ' + me.dept : '');
+}
+$('homeQr').onclick = () => openTab('qr');
+
+// ---------- головна: новини ----------
+function fmtDate(s) {
+  const d = new Date(s);
+  if (!s || isNaN(d)) return String(s || '');
+  const now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 864e5);
+  const hm = d.getHours() || d.getMinutes() ? ', ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
+  if (diff === 0) return 'сьогодні' + hm;
+  if (diff === 1) return 'вчора' + hm;
+  return d.getDate() + ' ' + MONTHS[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : '');
+}
+async function loadNews() {
+  try {
+    const j = await api('news');
+    if (j.ok && Array.isArray(j.items)) { store.set(LS.news, j.items); renderNews(j.items); return; }
+  } catch (e) {}
+  if (!store.get(LS.news)) renderNews([]);
+}
+function renderNews(items) {
+  const list = $('newsList');
+  const unread = (items || []).filter(n => !n.read).length;
+  $('homeBadge').textContent = unread; $('homeBadge').classList.toggle('hidden', !unread);
+  if (!items) { list.innerHTML = '<div class="empty">Завантаження…</div>'; return; }
+  if (!items.length) { list.innerHTML = '<div class="empty"><b>Новин поки немає</b><br>Тут зʼявлятимуться новини компанії.</div>'; return; }
+  const sorted = items.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  list.innerHTML = sorted.map(n => {
+    const photo = /^https:\/\//.test(n.photo || '') ? `<img class="nph" src="${esc(n.photo)}" loading="lazy" alt="">` : '';
+    const foot = !n.important ? '' : n.ack
+      ? `<div class="acked">✔ Підтверджено ${esc(fmtDate(n.ack))}</div>`
+      : `<button class="btn nack" data-ack="${esc(n.id)}">Підтвердити</button>`;
+    return `<article class="card news${n.pinned ? ' pinned' : ''}${n.read ? '' : ' unread'}" data-id="${esc(n.id)}">
+      ${n.pinned ? '<div class="pin"><svg class="ic"><use href="#i-pin"/></svg>Закріплено</div>' : ''}
+      ${photo}
+      ${n.important ? '<span class="imp">Важливо</span>' : ''}
+      <h3>${n.read ? '' : '<i class="dot" aria-label="Не прочитано"></i>'}${esc(n.title)}</h3>
+      ${n.text ? `<div class="ntxt">${esc(n.text)}</div>${String(n.text).length > 140 ? '<div class="more">Читати далі</div>' : ''}` : ''}
+      <div class="nmeta">${esc(fmtDate(n.date))}${n.dept ? ' · ' + esc(n.dept) : ''}</div>
+      ${foot}</article>`;
+  }).join('');
+  list.querySelectorAll('.news').forEach(el => el.onclick = e => {
+    if (e.target.closest('[data-ack]')) return;
+    el.classList.toggle('open');
+    if (el.classList.contains('unread')) newsSet(el.dataset.id, { read: true }, 'newsread');
+  });
+  list.querySelectorAll('[data-ack]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try {
+      const j = await api('newsack', { id: b.dataset.ack });
+      if (!j.ok) { b.disabled = false; toast(j.msg || 'Не вдалося підтвердити'); return; }
+      if (Array.isArray(j.items)) { store.set(LS.news, j.items); renderNews(j.items); }
+      else newsSet(b.dataset.ack, { read: true, ack: new Date().toISOString() });
+      toast('Дякуємо, підтверджено');
+    } catch (e) { b.disabled = false; if (e.message !== 'auth') toast('Немає зв’язку. Спробуйте пізніше.'); }
+  });
+}
+function newsSet(id, patch, action) {
+  const all = store.get(LS.news) || [];
+  const it = all.find(x => String(x.id) === String(id)); if (it) Object.assign(it, patch);
+  store.set(LS.news, all);
+  const open = [...document.querySelectorAll('#newsList .news.open')].map(x => x.dataset.id);
+  renderNews(all);
+  open.forEach(o => { const el = document.querySelector(`#newsList .news[data-id="${CSS.escape(o)}"]`); if (el) el.classList.add('open'); });
+  if (action) api(action, { id }).catch(() => {});
 }
 
 // ---------- відмітки ----------
