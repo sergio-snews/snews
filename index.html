@@ -609,12 +609,18 @@ function openTab(t) {
 // ---------- головна: привітання ----------
 const MONTHS = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
 const WDAYS = ['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
+// Ініціал замість імені: «О», «О.», «О.А.» (як у «Большакова О. А.»)
+function isInitial(s) {
+  return /^\p{L}$|^(\p{L}\.){1,2}\p{L}?$/u.test(String(s || '').trim());
+}
 function firstName() {
-  if (me && me.firstName) return String(me.firstName);
+  if (me && me.firstName && !isInitial(me.firstName)) return String(me.firstName).trim();
   const w = String((me && me.name) || '').trim().split(/\s+/).filter(Boolean);
-  if (w.length >= 3) return w[1];                       // Прізвище Ім'я По батькові
-  if (w.length === 2) return /(енко|ук|юк|чук|ський|цький|ська|цька|ов|ова|ев|ева|єв|єва|ін|іна|їн|їна|ич)$/i.test(w[0]) ? w[1] : w[0];
-  return w[0] || '';
+  let n = '';
+  if (w.length >= 3) n = w[1];                          // Прізвище Ім'я По батькові
+  else if (w.length === 2) n = /(енко|ук|юк|чук|ський|цький|ська|цька|ов|ова|ев|ева|єв|єва|ін|іна|їн|їна|ич)$/i.test(w[0]) ? w[1] : w[0];
+  else n = w[0] || '';
+  return isInitial(n) ? '' : n;                         // замість ініціала — привітання без імені
 }
 function vocative(n) {                                   // кличний відмінок: Олена → Олено, Іван → Іване
   if (!n) return '';
@@ -636,7 +642,10 @@ function vocative(n) {                                   // кличний ві�
 function renderHello() {
   if (!me) return;
   const d = new Date(), h = d.getHours();
-  const g = h >= 5 && h < 12 ? 'Добрий ранок' : h >= 12 && h < 18 ? 'Добрий день' : 'Добрий вечір';
+  const g = h >= 23 || h < 5 ? 'Доброї ночі'
+          : h < 12 ? 'Добрий ранок'
+          : h < 18 ? 'Добрий день'
+          : 'Добрий вечір';
   const n = vocative(firstName());
   $('hGreet').textContent = n ? g + ', ' + n : g;
   $('hDate').textContent = WDAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + (me.dept ? ' · ' + me.dept : '');
