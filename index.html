@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#A2CC3B">
+<meta name="theme-color" content="#2A0F26">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="SNEWS">
@@ -11,131 +11,267 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <style>
-  :root { --g:#A2CC3B; --gd:#5f7f14; --gl:#f2f8e4; --ink:#1d2410; --muted:#6f7766; --line:#e6eadf;
-          --bg:#fafbf7; --red:#d84a3a; --amber:#c98a00; --safe-b: env(safe-area-inset-bottom); }
+  /* ===== Токени з DESIGN.md ===== */
+  :root {
+    /* brand */
+    --brand-lime: #A7CF2A;
+    --brand-pink: #F14F9A;
+    --brand-magenta: #C21869;
+    --brand-purple: #7A4CC7;
+    --brand-orange: #FF9A1F;
+    --brand-plum: #68357F;
+    --cosmic-start: #2A0F26;
+    --cosmic-end: #5B2453;
+    --cosmic-gradient: linear-gradient(160deg, var(--cosmic-start) 0%, var(--cosmic-end) 100%);
+
+    /* neutrals & states */
+    --bg-warm: #F8F6F2;
+    --surface: #FFFFFF;
+    --ink: #2A0F26;
+    --ink-muted: #6B5A68;
+    --border: #E8E2DA;
+    --success-text: #5C7A0A;
+    --warning: #B45309;
+    --danger: #C62828;
+
+    /* type */
+    --font-heading: "Coco Sharp", "Manrope", system-ui, sans-serif;
+    --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    /* space */
+    --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-14: 56px;
+    --space-screen: var(--space-4);
+
+    /* shape */
+    --radius-sm: 10px; --radius-md: 16px; --radius-lg: 24px; --radius-pill: 999px;
+    --shadow-card: 0 1px 2px rgba(42,15,38,.06), 0 4px 16px rgba(42,15,38,.06);
+    --shadow-raised: 0 8px 32px rgba(42,15,38,.14);
+    --ease: cubic-bezier(.2,.8,.2,1);
+
+    --safe-b: env(safe-area-inset-bottom);
+
+    /* старі назви — їх використовує JS у вбудованих стилях */
+    --g: var(--brand-lime); --gd: var(--success-text); --gl: var(--bg-warm);
+    --muted: var(--ink-muted); --line: var(--border); --bg: var(--bg-warm);
+    --red: var(--danger); --amber: var(--warning);
+  }
+  @media (min-width: 400px) { :root { --space-screen: var(--space-5); } }
+
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-  html,body { height:100%; background:var(--bg); color:var(--ink);
-              font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size:16px; }
-  button { font:inherit; cursor:pointer; }
-  input, textarea { font:inherit; }
+  html,body { min-height:100%; background:var(--bg-warm); color:var(--ink);
+              font-family:var(--font-body); font-size:15px; line-height:22px; font-weight:500; }
+  html { height:100%; } body { height:100%; }
+  button { font:inherit; cursor:pointer; color:inherit; }
+  input, textarea { font:inherit; color:var(--ink); }
+  a { color:var(--brand-magenta); }
+  svg.ic { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; }
   .hidden { display:none !important; }
+  :focus-visible { outline:3px solid var(--brand-purple); outline-offset:2px; }
+
+  /* ---------- кнопки ---------- */
+  .btn { display:flex; align-items:center; justify-content:center; gap:var(--space-2); width:100%; min-height:48px;
+         margin-top:var(--space-6); padding:var(--space-3) var(--space-4); border:0; border-radius:var(--radius-md);
+         background:var(--brand-purple); color:var(--surface); font-size:15px; line-height:20px; font-weight:600;
+         transition:filter .15s var(--ease), transform .15s var(--ease); }
+  .btn:hover { filter:brightness(.92); }
+  .btn:active { transform:scale(.98); }
+  .btn:disabled { opacity:.4; transform:none; filter:none; }
+  .btn.ghost { background:var(--surface); border:1.5px solid var(--brand-purple); color:var(--brand-purple); }
+  .btn.danger { background:var(--surface); border:1.5px solid var(--danger); color:var(--danger); }
+  .err { color:var(--danger); font-size:15px; margin-top:var(--space-3); min-height:22px; text-align:center; font-weight:600; }
+  .note { color:var(--ink-muted); font-size:13px; line-height:18px; margin-top:var(--space-4); text-align:center; }
 
   /* ---------- вхід ---------- */
-  #login { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px 24px; }
-  #login img { width:min(260px,70vw); }
-  #login .app { margin-top:6px; font-size:15px; letter-spacing:.35em; color:var(--muted); font-weight:600; }
-  .form { width:min(360px,100%); margin-top:36px; }
-  .form label { display:block; font-size:14px; color:var(--muted); margin:14px 0 6px; }
-  .form input { width:100%; padding:14px 16px; font-size:20px; border:1.5px solid var(--line); border-radius:14px; background:#fff; outline:none; }
-  .form input:focus { border-color:var(--g); }
-  .btn { width:100%; margin-top:24px; padding:16px; border:0; border-radius:14px; background:var(--g); color:var(--ink); font-size:18px; font-weight:700; }
-  .btn:disabled { opacity:.5; }
-  .btn.ghost { background:#fff; border:1.5px solid var(--line); color:var(--ink); font-weight:600; }
-  .err { color:var(--red); font-size:15px; margin-top:14px; min-height:20px; text-align:center; }
-  .note { color:var(--muted); font-size:13px; margin-top:16px; text-align:center; line-height:1.4; }
+  #login { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+           padding:var(--space-8) var(--space-6); background:var(--cosmic-gradient); color:var(--bg-warm); }
+  #login img { width:min(240px,66vw); }
+  #login .app { margin-top:var(--space-3); font-size:13px; line-height:18px; letter-spacing:.35em; font-weight:800; color:var(--bg-warm); opacity:.8; }
+  .form { width:min(360px,100%); margin-top:var(--space-10); }
+  .form label { display:block; font-size:13px; line-height:18px; font-weight:600; margin:var(--space-4) 0 var(--space-2); color:var(--bg-warm); }
+  .form input { width:100%; height:52px; padding:0 var(--space-4); font-size:20px; font-weight:600; letter-spacing:.02em;
+                border:1.5px solid var(--border); border-radius:var(--radius-sm); background:var(--surface); outline:none;
+                font-variant-numeric:tabular-nums; }
+  .form input:focus { border-color:var(--brand-purple); box-shadow:0 0 0 3px rgba(122,76,199,.35); }
+  .form input::placeholder { color:var(--ink-muted); font-weight:500; }
+  #login .err { color:var(--brand-pink); }
+  #login .note { color:var(--bg-warm); opacity:.75; }
 
-  /* ---------- основний екран ---------- */
-  #main { min-height:100%; padding-bottom:calc(76px + var(--safe-b)); }
-  header { position:sticky; top:0; z-index:5; background:var(--bg); display:flex; align-items:center; gap:10px;
-           padding:calc(12px + env(safe-area-inset-top)) 18px 10px; border-bottom:1px solid var(--line); }
-  header .who { flex:1; min-width:0; }
-  header .who b { display:block; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  header .who span { font-size:13px; color:var(--muted); }
-  .menu { border:0; background:none; font-size:22px; color:var(--muted); padding:4px 6px; }
-  section { padding:18px; }
-  h2 { font-size:20px; margin-bottom:12px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:12px; }
-  .muted { color:var(--muted); }
-  .empty { text-align:center; color:var(--muted); padding:40px 10px; line-height:1.5; }
-  .offline { background:#fff6db; color:#7a5a00; font-size:13px; text-align:center; padding:6px; }
+  /* ---------- шапка ---------- */
+  #main { min-height:100%; padding-bottom:calc(64px + var(--space-6) + var(--safe-b)); }
+  header { background:var(--cosmic-gradient); color:var(--bg-warm);
+           padding:calc(var(--space-3) + env(safe-area-inset-top)) var(--space-screen) var(--space-5);
+           border-radius:0 0 var(--radius-lg) var(--radius-lg); }
+  header .bar { display:flex; align-items:center; gap:var(--space-3); }
+  header .mark { width:40px; height:40px; flex:none; border-radius:50%; background:var(--surface);
+                 display:flex; align-items:center; justify-content:center; }
+  header .mark img { width:24px; height:24px; display:block; }
+  header .word { flex:1; font-weight:800; font-size:17px; letter-spacing:.04em; }
+  .menu { width:44px; height:44px; border:0; border-radius:var(--radius-pill); background:rgba(248,246,242,.12);
+          color:var(--bg-warm); display:flex; align-items:center; justify-content:center; }
+  .menu svg.ic { width:24px; height:24px; }
+  header .who { margin-top:var(--space-4); min-width:0; }
+  header .who b { display:block; font-family:var(--font-heading); font-weight:800; font-size:26px; line-height:32px;
+                  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header .who span { display:block; margin-top:var(--space-1); font-size:13px; line-height:18px; opacity:.8; }
 
-  /* QR */
+  .offline { background:var(--brand-orange); color:var(--ink); font-size:13px; line-height:18px; font-weight:600;
+             text-align:center; padding:var(--space-2) var(--space-4); margin:var(--space-3) var(--space-screen) 0; border-radius:var(--radius-sm); }
+
+  /* ---------- загальне ---------- */
+  section { padding:var(--space-6) var(--space-screen); max-width:720px; margin:0 auto; }
+  h2 { font-family:var(--font-heading); font-weight:800; font-size:20px; line-height:26px; margin-bottom:var(--space-4); }
+  section > h2 { font-size:26px; line-height:32px; }
+  .card { background:var(--surface); border-radius:var(--radius-md); box-shadow:var(--shadow-card);
+          padding:var(--space-4); margin-bottom:var(--space-3); }
+  .muted { color:var(--ink-muted); }
+  .empty { text-align:center; color:var(--ink-muted); padding:var(--space-10) var(--space-3); }
+
+  /* ---------- QR ---------- */
   .qrbox { display:flex; flex-direction:column; align-items:center; text-align:center; }
-  #qr { background:#fff; padding:18px; border-radius:22px; border:2px solid var(--g); }
-  #qr img, #qr canvas { display:block; width:min(68vw,300px) !important; height:auto !important; image-rendering:pixelated; }
-  .qrname { font-size:20px; font-weight:700; margin-top:16px; }
-  .qrcode { font-family: ui-monospace, Menlo, monospace; color:var(--muted); margin-top:4px; letter-spacing:.05em; }
-  .qrhint { margin-top:14px; color:var(--muted); font-size:15px; }
-  .today { margin-top:18px; font-size:15px; padding:10px 14px; border-radius:12px; background:var(--gl); color:var(--gd); }
-  .pushbox { margin-top:18px; width:100%; }
+  .qrcard { width:100%; background:var(--cosmic-gradient); color:var(--bg-warm); border-radius:var(--radius-lg);
+            box-shadow:var(--shadow-raised); padding:var(--space-6) var(--space-4); display:flex; flex-direction:column; align-items:center; }
+  #qr { background:var(--surface); padding:var(--space-4); border-radius:var(--radius-md); }
+  #qr img, #qr canvas { display:block; width:min(66vw,280px) !important; min-width:220px; height:auto !important; image-rendering:pixelated; }
+  .qrname { font-family:var(--font-heading); font-weight:800; font-size:20px; line-height:26px; margin-top:var(--space-5); }
+  .qrcode { font-variant-numeric:tabular-nums; letter-spacing:.08em; font-weight:600; opacity:.8; margin-top:var(--space-1); }
+  .qrhint { margin-top:var(--space-4); color:var(--ink-muted); font-size:15px; max-width:320px; }
+  .today { margin-top:var(--space-4); font-size:15px; font-weight:600; padding:var(--space-3) var(--space-4);
+           border-radius:var(--radius-pill); background:var(--brand-lime); color:var(--ink); font-variant-numeric:tabular-nums; }
+  .pushbox { margin-top:var(--space-4); width:100%; }
+  .pushbox .btn { margin-top:0; }
 
-  /* Відмітки */
-  .sum { display:flex; gap:10px; margin-bottom:14px; }
-  .sum .card { flex:1; margin:0; text-align:center; padding:12px; }
-  .sum b { display:block; font-size:22px; }
-  .sum span { font-size:12px; color:var(--muted); }
-  .day { display:flex; align-items:center; gap:12px; padding:12px 14px; }
-  .day .d { width:54px; flex:none; }
-  .day .d b { display:block; font-size:17px; }
-  .day .d span { font-size:13px; color:var(--muted); }
-  .day .d.we span { color:var(--red); }
-  .day .t { flex:1; font-size:15px; line-height:1.5; }
-  .day .h { font-weight:700; font-size:16px; white-space:nowrap; }
-  .day.problem { border-color:#f1c27d; background:#fffaf0; }
-  .warn { color:var(--amber); font-size:13px; }
+  /* ---------- Відмітки ---------- */
+  .sum { display:flex; gap:var(--space-3); margin-bottom:var(--space-6); }
+  .sum .card { flex:1; margin:0; text-align:center; padding:var(--space-4) var(--space-3); }
+  .sum b { display:block; font-family:var(--font-heading); font-weight:800; font-size:26px; line-height:32px; font-variant-numeric:tabular-nums; }
+  .sum span { display:block; margin-top:var(--space-1); font-size:12px; line-height:16px; color:var(--ink-muted); }
+  .day { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-3) var(--space-4); font-variant-numeric:tabular-nums; }
+  .day .d { width:56px; flex:none; }
+  .day .d b { display:block; font-size:17px; line-height:22px; font-weight:700; }
+  .day .d span { font-size:13px; line-height:18px; color:var(--ink-muted); font-weight:600; }
+  .day .d.we span { color:var(--brand-magenta); }
+  .day .t { flex:1; font-size:15px; line-height:22px; }
+  .day .h { font-weight:700; font-size:15px; white-space:nowrap; }
+  .day.problem { box-shadow:inset 4px 0 0 var(--brand-orange), var(--shadow-card); }
+  .warn { color:var(--warning); font-size:13px; line-height:18px; font-weight:600; margin-top:var(--space-1); }
 
-  /* ЗП */
-  .pay h3 { font-size:17px; margin-bottom:10px; }
-  .row { display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:15px; }
+  /* ---------- ЗП ---------- */
+  .pay h3 { font-family:var(--font-heading); font-weight:800; font-size:20px; line-height:26px; margin-bottom:var(--space-3); }
+  .row { display:flex; justify-content:space-between; gap:var(--space-3); padding:var(--space-2) 0; border-bottom:1px solid var(--border);
+         font-size:15px; font-variant-numeric:tabular-nums; }
+  .row span:last-child { text-align:right; white-space:nowrap; }
   .row:last-child { border-bottom:0; }
-  .row.minus span:last-child { color:var(--red); }
+  .row.minus span:last-child { color:var(--danger); }
   .row.b { font-weight:700; }
-  .row.sub { font-weight:700; border-top:1px solid var(--line); }
-  .row.i { font-size:14px; color:var(--muted); padding:4px 0 4px 14px; border-bottom:0; }
-  .ackbox { margin-top:12px; font-size:13px; color:var(--muted); text-align:center; }
-  .ackbtn { margin-top:12px; width:100%; }
-  .row.total { font-size:18px; font-weight:800; border-top:2px solid var(--g); border-bottom:0; margin-top:6px; padding-top:10px; }
-  .grp { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-top:10px; }
+  .row.sub { font-weight:700; border-top:1px solid var(--ink-muted); }
+  .row.i { font-size:13px; color:var(--ink-muted); padding:var(--space-1) 0 var(--space-1) var(--space-4); border-bottom:0; }
+  .ackbox { margin-top:var(--space-3); font-size:13px; line-height:18px; color:var(--ink-muted); text-align:center; }
+  .ackbtn { margin-top:var(--space-3); width:100%; }
+  .row.total { font-size:17px; font-weight:800; border-top:0; border-bottom:0; margin-top:var(--space-3);
+               padding:var(--space-3); background:var(--brand-lime); border-radius:var(--radius-sm); color:var(--ink); }
+  .row.total span:last-child { color:var(--ink); }
+  .grp { font-size:12px; line-height:16px; font-weight:700; color:var(--ink-muted); text-transform:uppercase; letter-spacing:.04em; margin-top:var(--space-4); }
 
-  /* Повідомлення */
-  .seg { display:flex; background:#eef1e8; border-radius:12px; padding:4px; margin-bottom:14px; }
-  .seg button { flex:1; border:0; background:none; padding:10px; border-radius:9px; font-weight:600; color:var(--muted); position:relative; }
-  .seg button.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  /* ---------- сегменти (вкладки всередині екрана) ---------- */
+  .seg { display:flex; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
+         padding:var(--space-1); margin-bottom:var(--space-4); gap:var(--space-1); }
+  .seg button { flex:1; min-height:44px; border:0; background:none; padding:var(--space-2); border-radius:12px;
+                font-size:13px; line-height:18px; font-weight:600; color:var(--ink-muted); position:relative; }
+  .seg button.on { background:var(--brand-magenta); color:var(--surface); }
+
+  /* ---------- Повідомлення ---------- */
   .msg { cursor:pointer; }
-  .msg .top { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:6px; }
-  .msg .kind { font-weight:700; }
-  .msg .kind.thanks { color:var(--gd); }
-  .msg .kind.remark { color:var(--red); }
-  .msg .txt { font-size:15px; line-height:1.45; white-space:pre-wrap; }
-  .msg.unread { border-left:5px solid var(--g); }
-  .msg.unread .txt { font-weight:600; }
+  .msg .top { display:flex; justify-content:space-between; gap:var(--space-2); font-size:12px; line-height:16px; color:var(--ink-muted); margin-bottom:var(--space-2); }
+  .msg .kind { font-size:13px; line-height:18px; font-weight:700; color:var(--ink); }
+  .msg .kind.thanks { color:var(--success-text); }
+  .msg .kind.remark { color:var(--danger); }
+  .msg .txt { font-size:15px; line-height:22px; white-space:pre-wrap; }
+  .msg.unread { box-shadow:inset 4px 0 0 var(--brand-pink), var(--shadow-card); }
+  .msg.unread .txt { font-weight:700; }
   .ap .status { font-size:13px; font-weight:700; }
-  .ap .reply { margin-top:10px; padding:10px 12px; background:var(--gl); border-radius:12px; font-size:15px; white-space:pre-wrap; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chip { border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:9px 14px; font-size:15px; }
-  .chip.on { border-color:var(--g); background:var(--gl); font-weight:700; }
-  textarea { width:100%; min-height:110px; margin-top:12px; padding:12px 14px; border:1.5px solid var(--line); border-radius:14px; outline:none; resize:vertical; }
-  textarea:focus { border-color:var(--g); }
-  .photo { display:flex; align-items:center; gap:10px; margin-top:12px; }
-  .photo img { width:64px; height:64px; object-fit:cover; border-radius:10px; }
+  .reply, .ap .reply { margin-top:var(--space-3); padding:var(--space-3); background:var(--bg-warm) !important;
+                       border-radius:var(--radius-sm) !important; font-size:15px; white-space:pre-wrap; }
 
-  /* нижнє меню */
-  nav { position:fixed; left:0; right:0; bottom:0; z-index:6; display:flex; background:#fff; border-top:1px solid var(--line);
-        padding-bottom:var(--safe-b); }
-  nav button { flex:1; border:0; background:none; padding:9px 4px 10px; color:var(--muted); font-size:12px; font-weight:600; position:relative; }
-  nav button i { display:block; font-style:normal; font-size:22px; line-height:1.2; filter:grayscale(1); opacity:.7; }
-  nav button.on { color:var(--gd); }
-  nav button.on i { filter:none; opacity:1; }
-  .badge { position:absolute; top:4px; left:calc(50% + 8px); min-width:18px; height:18px; padding:0 5px; border-radius:9px;
-           background:var(--red); color:#fff; font-size:11px; line-height:18px; }
+  /* ---------- чипи, поля ---------- */
+  .chips { display:flex; flex-wrap:wrap; gap:var(--space-2); }
+  .chip { min-height:44px; border:1px solid var(--border); background:var(--bg-warm); color:var(--ink); border-radius:var(--radius-pill);
+          padding:0 var(--space-4); font-size:13px; line-height:18px; font-weight:600; }
+  .chip.on { background:var(--ink); border-color:var(--ink); color:var(--bg-warm); }
+  textarea { width:100%; min-height:120px; margin-top:var(--space-4); padding:var(--space-3) var(--space-4); border:1.5px solid var(--border);
+             border-radius:var(--radius-sm); background:var(--surface); outline:none; resize:vertical; font-size:15px; line-height:22px; }
+  textarea:focus { border-color:var(--brand-purple); }
+  textarea::placeholder { color:var(--ink-muted); }
+  .photo { display:flex; align-items:center; gap:var(--space-3); margin-top:var(--space-3); }
+  .photo .btn { flex:none; }
+  .photo img { width:64px; height:64px; object-fit:cover; border-radius:var(--radius-sm); }
 
+  /* ---------- нижнє меню ---------- */
+  nav { position:fixed; left:0; right:0; bottom:0; z-index:6; display:flex; background:var(--surface);
+        box-shadow:0 -1px 0 var(--border), 0 -4px 16px rgba(42,15,38,.06); padding-bottom:var(--safe-b); }
+  nav button { flex:1; min-width:0; height:64px; border:0; background:none; padding:var(--space-2) 2px; color:var(--ink-muted);
+               font-size:12px; line-height:16px; font-weight:600; position:relative;
+               display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-1);
+               white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  nav button i { display:block; font-style:normal; line-height:0; }
+  nav button svg.ic { width:24px; height:24px; vertical-align:0; }
+  nav button.on { color:var(--brand-purple); }
+  nav button[data-tab=msg] { flex:1.35; }
+  @media (max-width: 400px) { nav button { font-size:11px; padding-left:0; padding-right:0; } }
+  .badge { position:absolute; top:6px; left:calc(50% + 6px); min-width:18px; height:18px; padding:0 5px; border-radius:var(--radius-pill);
+           background:var(--brand-magenta); color:var(--surface); font-size:11px; line-height:18px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .seg button.on .badge { background:var(--surface); color:var(--brand-magenta); }
+
+  /* ---------- Робота ---------- */
   .wk .st { font-size:13px; font-weight:700; }
-  .wk .st.new { color:var(--amber); } .wk .st.work { color:#2f6fb5; } .wk .st.done { color:var(--gd); } .wk .st.rej { color:var(--red); }
-  .wk .who { font-size:13px; color:var(--muted); margin-bottom:6px; }
-  .wk .acts { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
-  .wk .acts button { flex:1; min-width:30%; padding:10px 6px; border-radius:12px; border:1.5px solid var(--line); background:#fff; font-weight:600; font-size:14px; }
-  .wk img.ph { max-width:100%; border-radius:12px; margin-top:8px; }
-  .sheet { position:fixed; inset:0; z-index:10; background:rgba(0,0,0,.35); display:flex; align-items:flex-end; }
-  .sheet .in { background:#fff; width:100%; border-radius:22px 22px 0 0; padding:22px 18px calc(22px + var(--safe-b)); max-height:92%; overflow:auto; }
-  .toast { position:fixed; left:50%; bottom:calc(92px + var(--safe-b)); transform:translateX(-50%); background:var(--ink); color:#fff;
-           padding:10px 18px; border-radius:12px; font-size:15px; z-index:20; max-width:90vw; text-align:center; }
+  .wk .st.new { color:var(--warning); } .wk .st.work { color:var(--brand-purple); } .wk .st.done { color:var(--success-text); } .wk .st.rej { color:var(--danger); }
+  .wk .who { font-size:13px; line-height:18px; color:var(--ink-muted); margin-bottom:var(--space-2); }
+  .wk .acts { display:flex; gap:var(--space-2); margin-top:var(--space-3); flex-wrap:wrap; }
+  .wk .acts button { flex:1; min-width:30%; min-height:48px; display:flex; align-items:center; justify-content:center; gap:6px;
+                     padding:var(--space-2); border-radius:var(--radius-md); border:1.5px solid var(--brand-purple);
+                     background:var(--surface); color:var(--brand-purple); font-weight:600; font-size:13px; }
+  .wk .acts button:disabled { opacity:.4; }
+  .wk .acts #rcRej { border-color:var(--danger); color:var(--danger); }
+  .wk img.ph { max-width:100%; border-radius:var(--radius-sm); margin-top:var(--space-2); }
+
+  /* ---------- шторки, тост ---------- */
+  .sheet { position:fixed; inset:0; z-index:10; background:rgba(42,15,38,.45); display:flex; align-items:flex-end; justify-content:center; }
+  .sheet .in { background:var(--surface); width:100%; max-width:720px; border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+               padding:var(--space-6) var(--space-screen) calc(var(--space-6) + var(--safe-b)); max-height:92%; overflow:auto;
+               box-shadow:var(--shadow-raised); animation:up .25s var(--ease); }
+  .sheet .in::before { content:""; display:block; width:40px; height:4px; border-radius:var(--radius-pill); background:var(--border); margin:-8px auto var(--space-4); }
+  @keyframes up { from { transform:translateY(24px); opacity:0; } to { transform:none; opacity:1; } }
+  .toast { position:fixed; left:50%; bottom:calc(64px + var(--space-6) + var(--safe-b)); transform:translateX(-50%);
+           background:var(--ink); color:var(--bg-warm); padding:var(--space-3) var(--space-5); border-radius:var(--radius-md);
+           font-size:15px; font-weight:600; z-index:20; max-width:90vw; text-align:center; box-shadow:var(--shadow-raised); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+  }
 </style>
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- лінійні іконки в стилі Lucide -->
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 6v12a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.7A8.5 8.5 0 1 1 21 11.5z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
 
 <!-- ===================== ВХІД ===================== -->
 <div id="login" class="hidden">
@@ -155,17 +291,23 @@
 <!-- ===================== ОСНОВНИЙ ЕКРАН ===================== -->
 <div id="main" class="hidden">
   <header>
+    <div class="bar">
+      <span class="mark"><img src="s-mark.png" alt=""></span>
+      <span class="word">SNEWS</span>
+      <button class="menu" id="menuBtn" aria-label="Меню"><svg class="ic"><use href="#i-more"/></svg></button>
+    </div>
     <div class="who"><b id="hName"></b><span id="hDept"></span></div>
-    <button class="menu" id="menuBtn" aria-label="Меню">⋯</button>
   </header>
   <div class="offline hidden" id="offline">Немає інтернету — показано збережені дані</div>
 
   <!-- QR -->
   <section id="tab-qr">
     <div class="qrbox">
-      <div id="qr"></div>
-      <div class="qrname" id="qName"></div>
-      <div class="qrcode" id="qCode"></div>
+      <div class="qrcard">
+        <div id="qr"></div>
+        <div class="qrname" id="qName"></div>
+        <div class="qrcode" id="qCode"></div>
+      </div>
       <div class="qrhint">Покажіть код камері термінала при приході та при виході</div>
       <div class="today hidden" id="qToday"></div>
       <div class="pushbox" id="pushBox"></div>
@@ -196,7 +338,7 @@
     </div>
     <div id="msgPane"><div id="msgList"></div></div>
     <div id="apPane" class="hidden">
-      <button class="btn" id="newAp" style="margin:0 0 14px">✉ Написати у відділ кадрів</button>
+      <button class="btn" id="newAp" style="margin:0 0 16px"><svg class="ic"><use href="#i-mail"/></svg>Написати у відділ кадрів</button>
       <div id="apList"></div>
     </div>
   </section>
@@ -208,18 +350,18 @@
       <button id="segIn">Вхідні <span class="badge hidden" id="inBadge" style="position:static;display:inline-block;margin-left:6px;vertical-align:1px"></span></button>
     </div>
     <div id="myPane">
-      <button class="btn" id="newWk" style="margin:0 0 14px">🛠 Повідомити / запропонувати</button>
+      <button class="btn" id="newWk" style="margin:0 0 16px"><svg class="ic"><use href="#i-wrench"/></svg>Повідомити / запропонувати</button>
       <div id="wkList"></div>
     </div>
     <div id="inPane" class="hidden"><div id="inList"></div></div>
   </section>
 
   <nav>
-    <button data-tab="qr" class="on"><i>▦</i>QR</button>
-    <button data-tab="marks"><i>🕘</i>Відмітки</button>
-    <button data-tab="pay"><i>₴</i>ЗП</button>
-    <button data-tab="msg"><i>💬</i>Повідомлення<span class="badge hidden" id="navBadge"></span></button>
-    <button data-tab="work"><i>🛠</i>Робота<span class="badge hidden" id="wkBadge"></span></button>
+    <button data-tab="qr" class="on"><i><svg class="ic"><use href="#i-qr"/></svg></i>QR</button>
+    <button data-tab="marks"><i><svg class="ic"><use href="#i-clock"/></svg></i>Відмітки</button>
+    <button data-tab="pay"><i><svg class="ic"><use href="#i-wallet"/></svg></i>ЗП</button>
+    <button data-tab="msg"><i><svg class="ic"><use href="#i-msg"/></svg></i>Повідомлення<span class="badge hidden" id="navBadge"></span></button>
+    <button data-tab="work"><i><svg class="ic"><use href="#i-wrench"/></svg></i>Робота<span class="badge hidden" id="wkBadge"></span></button>
   </nav>
 </div>
 
@@ -235,13 +377,13 @@
     </div>
     <textarea id="apText" maxlength="2000" placeholder="Коротко опишіть ситуацію"></textarea>
     <div class="photo">
-      <button class="btn ghost" id="apPhotoBtn" style="margin:0;width:auto;padding:10px 14px">📎 Фото</button>
+      <button class="btn ghost" id="apPhotoBtn" style="margin:0;width:auto;padding:10px 16px"><svg class="ic"><use href="#i-clip"/></svg>Фото</button>
       <img id="apPhotoPrev" class="hidden" alt="">
       <span class="muted" id="apPhotoNote" style="font-size:13px">наприклад, довідка</span>
       <input type="file" id="apPhoto" accept="image/*" class="hidden">
     </div>
     <button class="btn" id="apSend">Надіслати</button>
-    <button class="btn ghost" id="apCancel" style="margin-top:10px">Скасувати</button>
+    <button class="btn ghost" id="apCancel" style="margin-top:12px">Скасувати</button>
   </div>
 </div>
 
@@ -256,13 +398,13 @@
     </div>
     <textarea id="wkText" maxlength="2000" placeholder="Що сталося і де? Або що пропонуєте?"></textarea>
     <div class="photo">
-      <button class="btn ghost" id="wkPhotoBtn" style="margin:0;width:auto;padding:10px 14px">📎 Фото</button>
+      <button class="btn ghost" id="wkPhotoBtn" style="margin:0;width:auto;padding:10px 16px"><svg class="ic"><use href="#i-clip"/></svg>Фото</button>
       <img id="wkPhotoPrev" class="hidden" alt="">
       <span class="muted" id="wkPhotoNote" style="font-size:13px">наприклад, що зламалося</span>
       <input type="file" id="wkPhoto" accept="image/*" class="hidden">
     </div>
     <button class="btn" id="wkSend">Надіслати</button>
-    <button class="btn ghost" id="wkCancel" style="margin-top:10px">Скасувати</button>
+    <button class="btn ghost" id="wkCancel" style="margin-top:12px">Скасувати</button>
   </div>
 </div>
 
@@ -270,15 +412,15 @@
 <div class="sheet hidden" id="rcSheet">
   <div class="in">
     <h2 id="rcTitle"></h2>
-    <div class="muted" id="rcInfo" style="margin-bottom:10px"></div>
+    <div class="muted" id="rcInfo" style="margin-bottom:12px"></div>
     <div id="rcText" style="white-space:pre-wrap;margin-bottom:12px"></div>
     <textarea id="rcReply" maxlength="2000" placeholder="Відповідь працівнику (що зроблено або чому ні)"></textarea>
     <div class="wk"><div class="acts">
-      <button id="rcWork">🔧 В роботі</button>
-      <button id="rcDone">✅ Виконано</button>
-      <button id="rcRej">✖ Відхилити</button>
+      <button id="rcWork"><svg class="ic"><use href="#i-wrench"/></svg>В роботі</button>
+      <button id="rcDone"><svg class="ic"><use href="#i-check"/></svg>Виконано</button>
+      <button id="rcRej"><svg class="ic"><use href="#i-x"/></svg>Відхилити</button>
     </div></div>
-    <button class="btn ghost" id="rcCancel" style="margin-top:14px">Закрити</button>
+    <button class="btn ghost" id="rcCancel" style="margin-top:16px">Закрити</button>
   </div>
 </div>
 
@@ -289,8 +431,8 @@
     <div class="muted" id="mInfo" style="line-height:1.6"></div>
     <button class="btn ghost hidden" id="mTg">✈️ Підключити Telegram</button>
     <button class="btn ghost" id="mRefresh">Оновити дані</button>
-    <button class="btn ghost" id="mLogout" style="color:var(--red)">Вийти з акаунта</button>
-    <button class="btn" id="mClose" style="margin-top:10px">Закрити</button>
+    <button class="btn danger" id="mLogout" style="margin-top:12px">Вийти з акаунта</button>
+    <button class="btn" id="mClose" style="margin-top:12px">Закрити</button>
   </div>
 </div>
 
