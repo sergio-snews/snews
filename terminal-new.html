@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="terminal.webmanifest">
+<meta name="theme-color" content="#2A0F26">
+<meta name="mobile-web-app-capable" content="yes">
+<title>SERGIO · Відмітка часу</title>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* SERGIO — фірмовий стиль за DESIGN.md (розділ «Термінал») */
+  :root { --ink:#2A0F26; --warm:#F8F6F2; --lime:#A7CF2A; --orange:#FF9A1F; --pink:#F14F9A; --magenta:#C21869; --purple:#7A4CC7;
+          --cosmic: linear-gradient(160deg, #2A0F26 0%, #5B2453 100%); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; background:#2A0F26; color:var(--warm); font-family:'Manrope', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow:hidden; }
+  body { background:var(--cosmic); }
+  .stripe { position:fixed; left:0; right:0; bottom:0; height:10px; display:grid; grid-template-columns:repeat(5,1fr); z-index:15; }
+  .stripe span:nth-child(1){background:var(--lime)} .stripe span:nth-child(2){background:var(--orange)} .stripe span:nth-child(3){background:var(--pink)} .stripe span:nth-child(4){background:var(--magenta)} .stripe span:nth-child(5){background:var(--purple)}
+  .wrap { display:flex; height:100%; gap:5vw; padding:6vh 5vw 8vh; }
+  .left { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:space-between; }
+  .right { flex:none; width:min(44vw, 74vh); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .logo { height:min(9.5vh, 76px); width:auto; display:block; }
+  .point { margin-top:2.6vh; display:inline-flex; align-items:center; gap:10px; background:rgba(248,246,242,.1); border-radius:999px; padding:8px 18px; font-size:clamp(16px,2.5vh,22px); font-weight:600; }
+  .point svg { flex:none; }
+  .clock { font-size:min(13.5vw, 22vh); font-weight:800; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .date { font-size:clamp(18px,3.5vh,28px); font-weight:500; opacity:.8; margin-top:1.5vh; }
+  .hint { font-size:clamp(22px,4.2vh,34px); line-height:1.3; font-weight:700; max-width:560px; }
+  .hint b { color:var(--orange); font-weight:700; }
+  .status { margin-top:2vh; font-size:16px; font-weight:600; opacity:.75; }
+  .status .q { color:var(--orange); font-weight:700; }
+  .cam { position:relative; width:100%; aspect-ratio:1/1; border-radius:36px; overflow:hidden; background:#12060F; }
+  video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+  .frame { position:absolute; inset:12.5%; pointer-events:none; }
+  .frame i { position:absolute; width:18%; height:18%; border:0 solid var(--orange); }
+  .frame i:nth-child(1){left:0;top:0;border-top-width:6px;border-left-width:6px;border-top-left-radius:22px}
+  .frame i:nth-child(2){right:0;top:0;border-top-width:6px;border-right-width:6px;border-top-right-radius:22px}
+  .frame i:nth-child(3){left:0;bottom:0;border-bottom-width:6px;border-left-width:6px;border-bottom-left-radius:22px}
+  .frame i:nth-child(4){right:0;bottom:0;border-bottom-width:6px;border-right-width:6px;border-bottom-right-radius:22px}
+  .frame b { position:absolute; left:6%; right:6%; top:10%; height:3px; border-radius:3px; background:var(--orange); box-shadow:0 0 18px var(--orange); opacity:.85; animation:scanline 2.6s ease-in-out infinite alternate; }
+  @keyframes scanline { from { top:8%; } to { top:90%; } }
+  @media (prefers-reduced-motion: reduce) { .frame b { animation:none; top:46%; } }
+
+  /* екран результату */
+  .overlay { position:fixed; inset:0; display:none; flex-direction:column; padding:6vh 5vw 8vh; z-index:10; color:var(--ink); }
+  .overlay.show { display:flex; }
+  .overlay.ok   { background:var(--lime); }
+  .overlay.out  { background:var(--orange); }
+  .overlay.err  { background:var(--magenta); color:#fff; }
+  .overlay.dup  { background:var(--cosmic); color:var(--warm); }
+  .overlay.save { background:var(--purple); color:#fff; }
+  .ovTop { display:flex; justify-content:space-between; align-items:center; gap:20px; }
+  .ovTop img { height:min(9.5vh, 76px); width:auto; display:block; filter:brightness(0) invert(1); }
+  .ovTop span { font-size:clamp(16px,2.8vh,22px); font-weight:700; opacity:.75; }
+  .ovMid { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:2.4vh; }
+  .ovIcon { width:min(16vh,128px); height:min(16vh,128px); border-radius:50%; background:rgba(255,255,255,.5); display:flex; align-items:center; justify-content:center; }
+  .overlay.err .ovIcon, .overlay.dup .ovIcon, .overlay.save .ovIcon { background:rgba(255,255,255,.18); }
+  .ovIcon svg { width:53%; height:53%; }
+  .overlay .big  { font-size:min(7vw,11vh); line-height:1.1; font-weight:800; letter-spacing:-.02em; }
+  .overlay .name { font-size:min(4vw,6vh); font-weight:700; margin-top:-1vh; }
+  .overlay .pill { background:rgba(255,255,255,.6); border-radius:999px; padding:1.4vh 36px; font-size:min(3.6vw,5.6vh); font-weight:800; font-variant-numeric:tabular-nums; }
+  .overlay.out .pill { background:rgba(255,255,255,.55); }
+  .overlay.err .pill { background:rgba(42,15,38,.28); }
+  .overlay.dup .pill, .overlay.save .pill { background:rgba(255,255,255,.14); }
+  .overlay .sub  { font-size:clamp(20px,4.2vh,34px); line-height:1.25; font-weight:600; opacity:.85; max-width:900px; }
+  .overlay .pill:empty, .overlay .name:empty, .overlay .sub:empty { display:none; }
+
+  /* налаштування */
+  .settings { position:fixed; inset:0; background:var(--cosmic); display:none; align-items:center; justify-content:center; z-index:30; }
+  .settings.show { display:flex; }
+  .box { background:var(--warm); color:var(--ink); padding:32px; border-radius:24px; width:min(560px,92vw); box-shadow:0 8px 32px rgba(0,0,0,.3); }
+  .box h2 { margin-bottom:18px; font-weight:800; }
+  .box label { display:block; margin:14px 0 6px; color:#6B5A68; font-weight:600; font-size:14px; }
+  .box input { width:100%; padding:14px; font-size:18px; font-family:inherit; border-radius:12px; border:1.5px solid #E8E2DA; background:#fff; color:var(--ink); }
+  .box input:focus { outline:none; border-color:var(--purple); }
+  .box button { margin-top:22px; width:100%; padding:16px; font-size:20px; font-family:inherit; border:0; border-radius:14px; background:var(--orange); color:var(--ink); font-weight:800; cursor:pointer; }
+  .box .small { font-size:13px; color:#6B5A68; margin-top:12px; }
+  .gear { position:fixed; right:18px; bottom:24px; width:48px; height:48px; border-radius:50%; border:1px solid rgba(248,246,242,.2); background:transparent; color:var(--warm); opacity:.4; cursor:pointer; z-index:5; display:flex; align-items:center; justify-content:center; }
+  .gear:active { opacity:1; }
+
+  /* режим сну: чорний екран, маленький годинник, що повільно переміщується; камера працює */
+  .sleep { position:fixed; inset:0; background:#000; z-index:20; display:none; }
+  .sleep.show { display:block; }
+  .sleep .sc { position:absolute; color:#4a2a44; font-size:42px; font-weight:700; font-variant-numeric:tabular-nums; transition:top 2s, left 2s; }
+  .sleep .sh { position:absolute; left:0; right:0; bottom:28px; text-align:center; color:#3a2335; font-size:18px; font-weight:600; }
+
+  @media (orientation:portrait) {
+    .wrap { flex-direction:column; gap:3vh; } .right { width:100%; max-width:70vh; align-self:center; }
+    .clock { font-size:20vw; } .overlay .big { font-size:9vw; } .overlay .name { font-size:6vw; } .overlay .pill { font-size:5.5vw; }
+  }
+</style>
+</head>
+<body>
+<div class="sleep" id="sleep"><div class="sc" id="sleepClock">--:--</div><div class="sh">Торкніться екрана або піднесіть QR-код</div></div>
+<div class="wrap">
+  <div class="left">
+    <div>
+      <img class="logo" src="logo.png" alt="SERGIO beyond the fruit">
+      <div class="point"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF9A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span id="point">—</span></div>
+    </div>
+    <div>
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="date"></div>
+    </div>
+    <div>
+      <div class="hint">Піднесіть <b>QR-код</b> із застосунку SNEWS до камери</div>
+      <div class="status" id="status">Запуск камери…</div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="cam"><video id="video" playsinline muted></video><div class="frame"><i></i><i></i><i></i><i></i><b></b></div></div>
+  </div>
+</div>
+<button class="gear" id="gear" title="Налаштування" aria-label="Налаштування термінала"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+<div class="overlay" id="overlay" role="status" aria-live="assertive">
+  <div class="ovTop"><img src="logo.png" alt="SERGIO"><span id="ovPoint"></span></div>
+  <div class="ovMid">
+    <div class="ovIcon" id="ovIcon"></div>
+    <div class="big" id="ovBig"></div>
+    <div class="name" id="ovName"></div>
+    <div class="pill" id="ovPill"></div>
+    <div class="sub" id="ovSub"></div>
+  </div>
+</div>
+<div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+<div class="settings" id="settings">
+  <div class="box">
+    <h2>Налаштування термінала</h2>
+    <label>Адреса Google Apps Script (закінчується на /exec)</label>
+    <input id="sApi" type="url" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+    <label>Ключ термінала (TERMINAL_KEY)</label>
+    <input id="sKey" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <label>Назва точки</label>
+    <input id="sPoint" autocomplete="off" placeholder="Приміщення 1">
+    <button id="sSave">Зберегти і запустити</button>
+    <div class="small">Повернутися сюди пізніше — кнопка ⚙ у правому нижньому куті (потрібен ключ термінала).</div>
+  </div>
+</div>
+
+<canvas id="scan" hidden></canvas>
+<canvas id="shot" hidden></canvas>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const LS = { cfg: 'sergio_terminal_cfg', queue: 'sergio_terminal_queue' };
+  const COOLDOWN_MS = 8000;      // той самий код не обробляємо повторно 8 сек
+  const RETRY_MS = 30000;        // повтор відправки черги
+
+  // ---------- конфіг ----------
+  let cfg = JSON.parse(localStorage.getItem(LS.cfg) || '{}');
+  const url = new URLSearchParams(location.search);
+  if (url.get('api'))   cfg.api = url.get('api');
+  if (url.get('key'))   cfg.key = url.get('key').replace(/[^0-9a-zA-Z]/g, '').toLowerCase();
+  if (url.get('point')) cfg.point = url.get('point');
+  if (url.get('api') || url.get('key') || url.get('point')) {
+    localStorage.setItem(LS.cfg, JSON.stringify(cfg));
+    history.replaceState(null, '', location.pathname);   // ключ не висить в адресі
+  }
+
+  function openSettings() {
+    $('sApi').value = cfg.api || ''; $('sKey').value = cfg.key || ''; $('sPoint').value = cfg.point || '';
+    $('settings').classList.add('show');
+  }
+  $('sSave').onclick = () => {
+    cfg = { api: $('sApi').value.replace(/\s/g, ''), key: $('sKey').value.replace(/[^0-9a-zA-Z]/g, '').toLowerCase(), point: $('sPoint').value.trim() };
+    localStorage.setItem(LS.cfg, JSON.stringify(cfg));
+    $('settings').classList.remove('show');
+    start();
+  };
+  // Кнопка ⚙ — налаштування захищені ключем термінала, щоб працівники випадково не змінили
+  $('gear').onclick = () => {
+    if (!cfg.key) { openSettings(); return; }
+    const k = prompt('Введіть ключ термінала, щоб відкрити налаштування:');
+    if (k === null) return;
+    if (k.replace(/[^0-9a-zA-Z]/g, '').toLowerCase() === String(cfg.key).toLowerCase()) openSettings();
+    else alert('Невірний ключ');
+  };
+
+  // ---------- годинник ----------
+  const days = ['неділя','понеділок','вівторок','середа','четвер',"п'ятниця",'субота'];
+  function tick() {
+    const d = new Date();
+    $('clock').textContent = d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+    $('date').textContent = d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + days[d.getDay()];
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ---------- звук ----------
+  let audio;
+  function beep(ok) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = ok ? 880 : 220; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(0.25, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + (ok ? 0.25 : 0.6));
+      o.start(); o.stop(audio.currentTime + (ok ? 0.25 : 0.6));
+    } catch (e) {}
+  }
+
+  // ---------- екран результату ----------
+  let ovTimer;
+  // ---------- режим сну ----------
+  const SLEEP_MS = 60000;            // через скільки без руху гасити екран
+  let sleepTimer = null;
+  function wake() {
+    $('sleep').classList.remove('show');
+    clearTimeout(sleepTimer);
+    sleepTimer = setTimeout(() => {
+      if (!$('settings').classList.contains('show')) $('sleep').classList.add('show');
+    }, SLEEP_MS);
+  }
+  ['touchstart', 'mousedown', 'keydown'].forEach(ev => document.addEventListener(ev, wake, { passive: true }));
+  // Якщо термінал відкрито у вкладці Chrome — при дотику на весь екран (без вкладок і адресного рядка)
+  function goFull() {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen && !$('settings').classList.contains('show')) {
+      el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+    }
+  }
+  document.addEventListener('click', goFull);
+  setInterval(() => {
+    if (!$('sleep').classList.contains('show')) return;
+    const c = $('sleepClock');
+    c.textContent = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+    c.style.left = (10 + Math.random() * 70) + '%';      // годинник переміщується, щоб не випалював екран
+    c.style.top = (10 + Math.random() * 70) + '%';
+  }, 15000);
+  wake();
+
+  const ICONS = {
+    ok:   '<path d="M20 6 9 17l-5-5"/>',
+    out:  '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+    err:  '<path d="M18 6 6 18M6 6l12 12"/>',
+    dup:  '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    save: '<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'
+  };
+  function greeting() {
+    const h = new Date().getHours();
+    return h < 12 ? 'Доброго ранку!' : h < 18 ? 'Доброго дня!' : 'Доброго вечора!';
+  }
+  // type: ok | out | err | dup | save
+  function show(type, big, name, pill, sub, ms) {
+    const ov = $('overlay');
+    ov.className = 'overlay show ' + type;
+    $('ovIcon').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[type] || '') + '</svg>';
+    $('ovBig').textContent = big; $('ovName').textContent = name || ''; $('ovPill').textContent = pill || ''; $('ovSub').textContent = sub || '';
+    $('ovPoint').textContent = cfg.point || '';
+    wake();   // відмітка — екран прокидається, щоб людина побачила результат
+    clearTimeout(ovTimer);
+    ovTimer = setTimeout(() => ov.classList.remove('show'), ms || 3500);
+  }
+
+  // ---------- черга офлайн ----------
+  const getQ = () => JSON.parse(localStorage.getItem(LS.queue) || '[]');
+  const setQ = q => { localStorage.setItem(LS.queue, JSON.stringify(q)); renderStatus(); };
+  let online = true;
+  function renderStatus(text) {
+    const q = getQ().length;
+    $('status').innerHTML = (text || (online ? '<span style="color:#A7CF2A">●</span> Онлайн' : '<span style="color:#FF9A1F">●</span> Немає зв’язку — відмітки зберігаються на планшеті')) +
+      (q ? ` · <span class="q">у черзі: ${q}</span>` : '');
+  }
+
+  async function post(payload) {
+    const r = await fetch(cfg.api, { method: 'POST', body: JSON.stringify(payload) }); // text/plain — без CORS-preflight
+    return r.json();
+  }
+
+  let flushing = false;
+  async function flushQueue() {
+    if (flushing) return; flushing = true;
+    try {
+      let q = getQ();
+      while (q.length) {
+        try { await post(q[0]); online = true; } catch (e) { online = false; break; }
+        q.shift(); setQ(q);
+      }
+    } finally { flushing = false; renderStatus(); }
+  }
+  setInterval(flushQueue, RETRY_MS);
+
+  // ---------- камера і сканування ----------
+  const video = $('video'), scan = $('scan'), shot = $('shot');
+  const sctx = scan.getContext('2d', { willReadFrequently: true });
+  let lastCode = '', lastAt = 0, busy = false, started = false;
+
+  async function start() {
+    if (!cfg.api || !cfg.key) { openSettings(); return; }
+    $('point').textContent = cfg.point || 'Точка відмітки';
+    if (started) return; started = true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+      video.srcObject = stream; await video.play();
+      renderStatus();
+      try { await navigator.wakeLock.request('screen'); } catch (e) {}
+      flushQueue();
+      loop();
+    } catch (e) {
+      $('status').textContent = 'Камера недоступна: ' + e.message + '. Дозвольте доступ до камери в браузері.';
+      started = false;
+    }
+  }
+
+  function loop() {
+    setTimeout(loop, 200);
+    if (busy || video.readyState < 2) return;
+    const w = 640, h = Math.round(video.videoHeight / video.videoWidth * w) || 480;
+    scan.width = w; scan.height = h;
+    sctx.drawImage(video, 0, 0, w, h);
+    const img = sctx.getImageData(0, 0, w, h);
+    const qr = jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+    if (!qr || !qr.data) return;
+    const code = qr.data.trim().toUpperCase();
+    const now = Date.now();
+    if (code === lastCode && now - lastAt < COOLDOWN_MS) return;
+    lastCode = code; lastAt = now;
+    handle(code);
+  }
+
+  function photo() {
+    const w = 480, h = Math.round(video.videoHeight / video.videoWidth * w) || 360;
+    shot.width = w; shot.height = h;
+    const c = shot.getContext('2d');
+    c.translate(w, 0); c.scale(-1, 1);       // як у дзеркалі, як бачить людина
+    c.drawImage(video, 0, 0, w, h);
+    return shot.toDataURL('image/jpeg', 0.6);
+  }
+
+  async function handle(code) {
+    if (!/^SG-[0-9A-F]{10}$/.test(code)) { beep(false); show('err', 'Код не розпізнано', '', 'Спробуйте ще раз', 'Покажіть QR-код із застосунку SNEWS'); return; }
+    busy = true;
+    const payload = { action: 'mark', key: cfg.key, code: code, point: cfg.point || '', photo: photo(), clientTime: new Date().toISOString() };
+    try {
+      const res = await post(payload);
+      online = true;
+      if (!res.ok) { beep(false); show('err', 'Не вдалося відмітити', '', '', res.msg || 'Спробуйте ще раз або зверніться до відділу кадрів'); }
+      else if (res.duplicate) { beep(true); show('dup', 'Вже відмічено', res.name, (res.type === 'Прихід' ? 'Початок роботи ' : 'Завершення роботи ') + res.time, '', 2500); }
+      else if (res.type === 'Прихід') { beep(true); show('ok', greeting(), res.name, 'Початок роботи ' + res.time, 'Гарного робочого дня!'); }
+      else { beep(true); show('out', 'Дякуємо!', res.name, 'Завершення роботи ' + res.time, 'До побачення, гарного вечора!'); }
+    } catch (e) {
+      online = false;
+      payload.offline = true;
+      const q = getQ(); q.push(payload); setQ(q);
+      beep(true);
+      const t = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+      show('save', 'Відмітку збережено', '', t, 'Немає інтернету — відмітку буде надіслано автоматично');
+    } finally {
+      setTimeout(() => busy = false, 1500);
+      renderStatus();
+    }
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
