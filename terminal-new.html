@@ -6,6 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="terminal.webmanifest">
 <meta name="theme-color" content="#2A0F26">
+<meta name="color-scheme" content="only light">
 <meta name="mobile-web-app-capable" content="yes">
 <title>SERGIO · Відмітка часу</title>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
@@ -13,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   /* SERGIO — фірмовий стиль за DESIGN.md (розділ «Термінал») */
-  :root { --ink:#2A0F26; --warm:#F8F6F2; --lime:#A7CF2A; --orange:#FF9A1F; --pink:#F14F9A; --magenta:#C21869; --purple:#7A4CC7;
+  :root { color-scheme: only light; --ink:#2A0F26; --warm:#F8F6F2; --lime:#A7CF2A; --orange:#FF9A1F; --pink:#F14F9A; --magenta:#C21869; --purple:#7A4CC7;
           --cosmic: linear-gradient(160deg, #2A0F26 0%, #5B2453 100%); }
   * { box-sizing:border-box; margin:0; padding:0; }
   html,body { height:100%; background:#2A0F26; color:var(--warm); font-family:'Manrope', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow:hidden; }
@@ -46,7 +47,7 @@
 
   /* екран результату */
   .overlay { position:fixed; inset:0; display:none; flex-direction:column; padding:6vh 5vw 8vh; z-index:10; color:var(--ink); }
-  .overlay.show { display:flex; }
+  .overlay.show { display:flex; forced-color-adjust:none; }
   .overlay.ok   { background:var(--lime); }
   .overlay.out  { background:var(--orange); }
   .overlay.err  { background:var(--magenta); color:#fff; }
