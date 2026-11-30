@@ -2,7 +2,7 @@
   "name": "SNEWS · SERGIO",
   "short_name": "SNEWS",
   "description": "Застосунок для співробітників SERGIO",
-  "start_url": "./#qr",
+  "start_url": "./#home",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
