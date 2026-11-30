@@ -627,9 +627,9 @@ function firstName() {
 // Ім'я та прізвище без по батькові: «Большакова Олена Андріївна» → «Олена Большакова»
 function displayName() {
   const w = String((me && me.name) || '').trim().split(/\s+/).filter(Boolean);
+  if (me && me.firstName && !isInitial(me.firstName) && w.length) return String(me.firstName).trim() + ' ' + w[0];
   if (w.length >= 3 && !isInitial(w[1])) return w[1] + ' ' + w[0];
-  if (w.length >= 2 && isInitial(w[1])) return w[0];
-  return w.join(' ');
+  return w.join(' ');                                   // якщо в 1С ініціали — показуємо як є: «Большакова О. А.»
 }
 function vocative(n) {                                   // кличний відмінок: Олена → Олено, Іван → Іване
   if (!n) return '';
