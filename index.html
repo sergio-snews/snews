@@ -33,6 +33,7 @@
 
     /* neutrals & states */
     --bg-warm: #F8F6F2;
+    --bg-cream: #FDF5E6;   /* «пломбір» — загальний фон застосунку */
     --surface: #FFFFFF;
     --ink: #2A0F26;
     --ink-muted: #6B5A68;
@@ -66,8 +67,8 @@
   @media (min-width: 400px) { :root { --space-screen: var(--space-5); } }
 
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-  html,body { min-height:100%; background:var(--bg-warm); color:var(--ink);
-              font-family:var(--font-body); font-size:15px; line-height:22px; font-weight:500; }
+  html,body { min-height:100%; background:var(--bg-cream); color:var(--ink);
+              font-family:var(--font-body); font-size:15px; line-height:22px; font-weight:400; }
   html { height:100%; } body { height:100%; }
   button { font:inherit; cursor:pointer; color:inherit; }
   input, textarea { font:inherit; color:var(--ink); }
@@ -84,6 +85,7 @@
   .btn:hover { filter:brightness(.92); }
   .btn:active { transform:scale(.98); }
   .btn:disabled { opacity:.4; transform:none; filter:none; }
+  .btn.big { min-height:56px; font-size:16px; box-shadow:0 6px 18px rgba(255,154,31,.35); }
   .btn.ghost { background:var(--surface); border:1.5px solid var(--brand-orange); color:var(--ink); }
   .btn.danger { background:var(--surface); border:1.5px solid var(--danger); color:var(--danger); }
   .err { color:var(--danger); font-size:15px; margin-top:var(--space-3); min-height:22px; text-align:center; font-weight:600; }
@@ -93,7 +95,7 @@
   #login { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
            padding:var(--space-8) var(--space-6); background:var(--cosmic-gradient); color:var(--bg-warm); }
   #login img { width:min(240px,66vw); }
-  #login .app { margin-top:var(--space-3); font-size:13px; line-height:18px; letter-spacing:.35em; font-weight:800; color:var(--bg-warm); opacity:.8; }
+  #login .app { margin-top:var(--space-3); font-size:13px; line-height:18px; letter-spacing:.35em; font-weight:700; color:var(--bg-warm); opacity:.8; }
   .form { width:min(360px,100%); margin-top:var(--space-10); }
   .form label { display:block; font-size:13px; line-height:18px; font-weight:600; margin:var(--space-4) 0 var(--space-2); color:var(--bg-warm); }
   .form input { width:100%; height:52px; padding:0 var(--space-4); font-size:20px; font-weight:600; letter-spacing:.02em;
@@ -113,12 +115,12 @@
   header .mark { width:40px; height:40px; flex:none; border-radius:50%; background:var(--surface);
                  display:flex; align-items:center; justify-content:center; }
   header .mark img { width:24px; height:24px; display:block; }
-  header .word { flex:1; font-weight:800; font-size:17px; letter-spacing:.04em; }
+  header .word { flex:1; font-weight:700; font-size:17px; letter-spacing:.04em; }
   .menu { width:44px; height:44px; border:0; border-radius:var(--radius-pill); background:rgba(248,246,242,.12);
           color:var(--bg-warm); display:flex; align-items:center; justify-content:center; }
   .menu svg.ic { width:24px; height:24px; }
   header .who { margin-top:var(--space-4); min-width:0; }
-  header .who b { display:block; font-family:var(--font-heading); font-weight:800; font-size:26px; line-height:32px;
+  header .who b { display:block; font-family:var(--font-heading); font-weight:700; font-size:26px; line-height:32px;
                   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   header .who span { display:block; margin-top:var(--space-1); font-size:13px; line-height:18px; opacity:.8; }
 
@@ -127,7 +129,7 @@
 
   /* ---------- загальне ---------- */
   section { padding:var(--space-6) var(--space-screen); max-width:720px; margin:0 auto; }
-  h2 { font-family:var(--font-heading); font-weight:800; font-size:20px; line-height:26px; margin-bottom:var(--space-4); }
+  h2 { font-family:var(--font-heading); font-weight:700; font-size:20px; line-height:26px; margin-bottom:var(--space-4); }
   section > h2 { font-size:26px; line-height:32px; }
   .card { background:var(--surface); border-radius:var(--radius-md); box-shadow:var(--shadow-card);
           padding:var(--space-4); margin-bottom:var(--space-3); }
@@ -140,7 +142,7 @@
             box-shadow:var(--shadow-raised); padding:var(--space-6) var(--space-4); display:flex; flex-direction:column; align-items:center; }
   #qr { background:var(--surface); padding:var(--space-4); border-radius:var(--radius-md); }
   #qr img, #qr canvas { display:block; width:min(66vw,280px) !important; min-width:220px; height:auto !important; image-rendering:pixelated; }
-  .qrname { font-family:var(--font-heading); font-weight:800; font-size:20px; line-height:26px; margin-top:var(--space-5); }
+  .qrname { font-family:var(--font-heading); font-weight:700; font-size:20px; line-height:26px; margin-top:var(--space-5); }
   .qrcode { font-variant-numeric:tabular-nums; letter-spacing:.08em; font-weight:600; opacity:.8; margin-top:var(--space-1); }
   .qrhint { margin-top:var(--space-4); color:var(--ink-muted); font-size:15px; max-width:320px; }
   .today { margin-top:var(--space-4); font-size:15px; font-weight:600; padding:var(--space-3) var(--space-4);
@@ -151,7 +153,7 @@
   /* ---------- Відмітки ---------- */
   .sum { display:flex; gap:var(--space-3); margin-bottom:var(--space-6); }
   .sum .card { flex:1; margin:0; text-align:center; padding:var(--space-4) var(--space-3); }
-  .sum b { display:block; font-family:var(--font-heading); font-weight:800; font-size:26px; line-height:32px; font-variant-numeric:tabular-nums; }
+  .sum b { display:block; font-family:var(--font-heading); font-weight:700; font-size:26px; line-height:32px; font-variant-numeric:tabular-nums; }
   .sum span { display:block; margin-top:var(--space-1); font-size:12px; line-height:16px; color:var(--ink-muted); }
   .day { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-3) var(--space-4); font-variant-numeric:tabular-nums; }
   .day .d { width:56px; flex:none; }
@@ -164,7 +166,7 @@
   .warn { color:var(--warning); font-size:13px; line-height:18px; font-weight:600; margin-top:var(--space-1); }
 
   /* ---------- ЗП ---------- */
-  .pay h3 { font-family:var(--font-heading); font-weight:800; font-size:20px; line-height:26px; margin-bottom:var(--space-3); }
+  .pay h3 { font-family:var(--font-heading); font-weight:700; font-size:20px; line-height:26px; margin-bottom:var(--space-3); }
   .row { display:flex; justify-content:space-between; gap:var(--space-3); padding:var(--space-2) 0; border-bottom:1px solid var(--border);
          font-size:15px; font-variant-numeric:tabular-nums; }
   .row span:last-child { text-align:right; white-space:nowrap; }
@@ -175,7 +177,7 @@
   .row.i { font-size:13px; color:var(--ink-muted); padding:var(--space-1) 0 var(--space-1) var(--space-4); border-bottom:0; }
   .ackbox { margin-top:var(--space-3); font-size:13px; line-height:18px; color:var(--ink-muted); text-align:center; }
   .ackbtn { margin-top:var(--space-3); width:100%; }
-  .row.total { font-size:17px; font-weight:800; border-top:0; border-bottom:0; margin-top:var(--space-3);
+  .row.total { font-size:17px; font-weight:700; border-top:0; border-bottom:0; margin-top:var(--space-3);
                padding:var(--space-3); background:var(--brand-lime); border-radius:var(--radius-sm); color:var(--ink); }
   .row.total span:last-child { color:var(--ink); }
   .grp { font-size:12px; line-height:16px; font-weight:700; color:var(--ink-muted); text-transform:uppercase; letter-spacing:.04em; margin-top:var(--space-4); }
@@ -184,8 +186,8 @@
   .seg { display:flex; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
          padding:var(--space-1); margin-bottom:var(--space-4); gap:var(--space-1); }
   .seg button { flex:1; min-height:44px; border:0; background:none; padding:var(--space-2); border-radius:12px;
-                font-size:13px; line-height:18px; font-weight:600; color:var(--ink-muted); position:relative; }
-  .seg button.on { background:var(--brand-magenta); color:var(--surface); }
+                font-size:13px; line-height:18px; font-weight:700; color:var(--ink); position:relative; }
+  .seg button.on { background:var(--brand-lime); color:var(--ink); }
 
   /* ---------- Повідомлення ---------- */
   .msg { cursor:pointer; }
@@ -194,7 +196,7 @@
   .msg .kind.thanks { color:var(--success-text); }
   .msg .kind.remark { color:var(--danger); }
   .msg .txt { font-size:15px; line-height:22px; white-space:pre-wrap; }
-  .msg.unread { box-shadow:inset 4px 0 0 var(--brand-pink), var(--shadow-card); }
+  .msg.unread { box-shadow:inset 4px 0 0 var(--brand-orange), var(--shadow-card); }
   .msg.unread .txt { font-weight:700; }
   .ap .status { font-size:13px; font-weight:700; }
   .reply, .ap .reply { margin-top:var(--space-3); padding:var(--space-3); background:var(--bg-warm) !important;
@@ -256,7 +258,7 @@
   header .hello { margin-top:var(--space-4); }
   header .hello span { display:block; font-size:13px; line-height:18px; opacity:.8; }
   header .hello span::first-letter { text-transform:uppercase; }
-  header .hello b { display:block; margin-top:var(--space-1); font-family:var(--font-heading); font-weight:800; font-size:32px; line-height:38px; }
+  header .hello b { display:block; margin-top:var(--space-1); font-family:var(--font-heading); font-weight:700; font-size:32px; line-height:38px; }
   .quick { display:flex; align-items:center; gap:var(--space-4); margin-bottom:var(--space-8); }
   .myqr { width:76px; height:76px; flex:none; border:0; border-radius:var(--radius-md); background:var(--brand-orange); color:var(--ink);
           display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-1);
@@ -266,7 +268,7 @@
   .quick b { display:block; font-size:15px; }
   .quick span { display:block; font-size:13px; line-height:18px; color:var(--ink-muted); }
   .news { cursor:pointer; position:relative; overflow:hidden; }
-  .news.pinned { box-shadow:inset 0 4px 0 var(--brand-magenta), var(--shadow-card); }
+  .news.pinned { box-shadow:inset 0 4px 0 var(--brand-orange), var(--shadow-card); }
   .news .pin { display:flex; align-items:center; gap:6px; font-size:12px; line-height:16px; font-weight:700; color:var(--brand-magenta);
                text-transform:uppercase; letter-spacing:.04em; margin-bottom:var(--space-2); }
   .news .pin svg.ic { width:14px; height:14px; vertical-align:0; }
@@ -275,7 +277,7 @@
   .news.pinned .nph { margin-top:calc(-1 * var(--space-4) + 4px); }
   .news .imp { display:inline-block; margin-bottom:var(--space-2); padding:2px var(--space-3); border-radius:var(--radius-pill);
                background:var(--brand-pink); color:var(--ink); font-size:12px; line-height:16px; font-weight:700; }
-  .news h3 { font-family:var(--font-heading); font-weight:800; font-size:20px; line-height:26px; }
+  .news h3 { font-family:var(--font-heading); font-weight:700; font-size:20px; line-height:26px; }
   .news .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--brand-pink); margin-right:var(--space-2); vertical-align:4px; }
   .news .ntxt { margin-top:var(--space-2); font-size:15px; line-height:22px; white-space:pre-wrap; max-width:65ch;
                 display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
@@ -386,7 +388,7 @@
     </div>
     <div id="msgPane"><div id="msgList"></div></div>
     <div id="apPane" class="hidden">
-      <button class="btn" id="newAp" style="margin:0 0 16px"><svg class="ic"><use href="#i-mail"/></svg>Написати у відділ кадрів</button>
+      <button class="btn big" id="newAp" style="margin:0 0 16px"><svg class="ic"><use href="#i-mail"/></svg>Написати у відділ кадрів</button>
       <div id="apList"></div>
     </div>
   </section>
@@ -398,7 +400,7 @@
       <button id="segIn">Вхідні <span class="badge hidden" id="inBadge" style="position:static;display:inline-block;margin-left:6px;vertical-align:1px"></span></button>
     </div>
     <div id="myPane">
-      <button class="btn" id="newWk" style="margin:0 0 16px"><svg class="ic"><use href="#i-wrench"/></svg>Повідомити / запропонувати</button>
+      <button class="btn big" id="newWk" style="margin:0 0 16px"><svg class="ic"><use href="#i-wrench"/></svg>Повідомити / запропонувати</button>
       <div id="wkList"></div>
     </div>
     <div id="inPane" class="hidden"><div id="inList"></div></div>
@@ -558,9 +560,9 @@ function showMain() {
 }
 
 function renderHeader() {
-  $('hName').textContent = me.name || '';
+  $('hName').textContent = displayName();
   $('hDept').textContent = [me.position, me.dept].filter(Boolean).join(' · ');
-  $('mName').textContent = me.name || '';
+  $('mName').textContent = displayName();
   $('mInfo').innerHTML = [me.position && 'Посада: ' + esc(me.position), me.dept && 'Відділ: ' + esc(me.dept),
                           me.hired && 'Працює з ' + esc(me.hired), 'Код: ' + esc(me.code)].filter(Boolean).join('<br>');
   renderHello();
@@ -569,7 +571,7 @@ function renderHeader() {
 function renderQR() {
   $('qr').innerHTML = '';
   new QRCode($('qr'), { text: me.code, width: 600, height: 600, correctLevel: QRCode.CorrectLevel.M });
-  $('qName').textContent = me.name;
+  $('qName').textContent = displayName();
   $('qCode').textContent = me.code;
 }
 
@@ -621,6 +623,13 @@ function firstName() {
   else if (w.length === 2) n = /(енко|ук|юк|чук|ський|цький|ська|цька|ов|ова|ев|ева|єв|єва|ін|іна|їн|їна|ич)$/i.test(w[0]) ? w[1] : w[0];
   else n = w[0] || '';
   return isInitial(n) ? '' : n;                         // замість ініціала — привітання без імені
+}
+// Ім'я та прізвище без по батькові: «Большакова Олена Андріївна» → «Олена Большакова»
+function displayName() {
+  const w = String((me && me.name) || '').trim().split(/\s+/).filter(Boolean);
+  if (w.length >= 3 && !isInitial(w[1])) return w[1] + ' ' + w[0];
+  if (w.length >= 2 && isInitial(w[1])) return w[0];
+  return w.join(' ');
 }
 function vocative(n) {                                   // кличний відмінок: Олена → Олено, Іван → Іване
   if (!n) return '';
