@@ -777,7 +777,7 @@ function payFoot(p) {
 function renderPay(items) {
   const list = $('payList');
   if (!items) { list.innerHTML = '<div class="empty">Завантаження…</div>'; return; }
-  const askHR = `<div class="ackbox" style="margin:16px 0">Щоб отримати розрахунковий лист, напишіть у відділ кадрів.<button class="btn ghost ackbtn" id="payAsk">Написати у відділ кадрів</button></div>`;
+  const askHR = `<div class="ackbox" style="margin:16px 0">Щоб отримати розрахунковий лист, запитайте у відділі кадрів.<button class="btn ghost ackbtn" id="payAsk">Запитати у відділі кадрів</button></div>`;
   const bindAsk = () => { const b = $('payAsk'); if (b) b.onclick = () => {
     document.querySelectorAll('#apTypes .chip').forEach(x => x.classList.toggle('on', x.textContent === 'Інше'));
     $('apText').value = 'Прошу надіслати розрахунковий лист за ';
