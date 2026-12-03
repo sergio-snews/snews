@@ -32,7 +32,7 @@ function setupSurveySheets() {
     sh.getRange('F2:F1000').setNumberFormat('dd.MM.yyyy');
     sh.setColumnWidth(2, 280); sh.setColumnWidth(3, 320); sh.setColumnWidth(4, 320);
     sh.appendRow(['shoes-ng', 'Який у вас розмір взуття?',
-      'Потрібно для підбору спецодягу. Відповідь бачить лише відділ кадрів.',
+      'Потрібно для підбору спецодягу та корпоративних речей. Відповідь бачить лише відділ кадрів.',
       '36-38, 39-41, 42-43, 44-46', true, '', '']);
   }
   let ans = ss.getSheetByName(SURVEY_ANS_SHEET);
