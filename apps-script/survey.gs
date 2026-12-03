@@ -31,9 +31,10 @@ function setupSurveySheets() {
     sh.getRange('E2:E1000').insertCheckboxes();
     sh.getRange('F2:F1000').setNumberFormat('dd.MM.yyyy');
     sh.setColumnWidth(2, 280); sh.setColumnWidth(3, 320); sh.setColumnWidth(4, 320);
-    sh.appendRow(['shoes-ng', 'Який у вас розмір взуття?',
+    // setValues у рядок 2: appendRow після insertCheckboxes дописав би аж у рядок 1001
+    sh.getRange(2, 1, 1, 7).setValues([['shoes-ng', 'Який у вас розмір взуття?',
       'Потрібно для підбору спецодягу та корпоративних речей. Відповідь бачить лише відділ кадрів.',
-      '36-38, 39-41, 42-43, 44-46', true, '', '']);
+      '36-38, 39-41, 42-43, 44-46', true, '', '']]);
   }
   let ans = ss.getSheetByName(SURVEY_ANS_SHEET);
   if (!ans) {
