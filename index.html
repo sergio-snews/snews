@@ -289,6 +289,22 @@
   .news .acked { margin-top:var(--space-3); display:inline-block; padding:var(--space-1) var(--space-3); border-radius:var(--radius-pill);
                  background:var(--brand-lime); color:var(--ink); font-size:13px; line-height:18px; font-weight:600; }
 
+  /* ---------- Опитування ---------- */
+  .survey { box-shadow:inset 0 4px 0 var(--brand-purple), var(--shadow-card); }
+  .survey .tag { display:inline-block; margin-bottom:var(--space-2); padding:2px var(--space-3); border-radius:var(--radius-pill);
+                 background:var(--brand-lime); color:var(--ink); font-size:12px; line-height:16px; font-weight:700; }
+  .survey h3 { font-family:var(--font-heading); font-weight:700; font-size:20px; line-height:26px; }
+  .survey .hint { margin-top:var(--space-2); font-size:15px; line-height:22px; color:var(--ink-muted); max-width:65ch; }
+  .survey .opts { display:grid; grid-template-columns:repeat(auto-fill, minmax(56px, 1fr)); gap:var(--space-2); margin-top:var(--space-4); }
+  .survey .opts .chip { padding:0; min-height:48px; border-radius:var(--radius-sm); font-size:17px; font-variant-numeric:tabular-nums; }
+  .survey .opts.wide { display:flex; flex-wrap:wrap; }
+  .survey .opts.wide .chip { padding:0 var(--space-4); font-size:15px; }
+  .survey textarea { min-height:80px; }
+  .survey .done { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); margin-top:var(--space-4); }
+  .survey .done span { padding:var(--space-1) var(--space-3); border-radius:var(--radius-pill); background:var(--brand-lime);
+                       color:var(--ink); font-size:15px; line-height:22px; font-weight:600; }
+  .survey .done button { min-height:44px; padding:0 var(--space-3); border:0; background:none; color:var(--brand-magenta); font-size:15px; font-weight:600; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; }
   }
@@ -346,6 +362,7 @@
       <button class="myqr" id="homeQr"><svg class="ic"><use href="#i-qr"/></svg>Мій QR</button>
       <div><b>Відмітитись</b><span>Покажіть QR-код камері термінала при приході та при виході</span></div>
     </div>
+    <div id="surveyList"></div>
     <h2>Новини</h2>
     <div id="newsList"></div>
   </section>
@@ -502,7 +519,7 @@ const VAPID_KEY = "BFRUsT6uT_kVoQhqg1yS8avXg9MlTSs3FDXyEm4EyT-cZ3FvAJYw3CprpzzFA
 // =========================================================
 
 const $ = id => document.getElementById(id);
-const LS = { tok:'snews_token', me:'snews_me', marks:'snews_marks', msg:'snews_msg', ap:'snews_ap', pay:'snews_pay', fcm:'snews_fcm', inbox:'snews_inbox', news:'snews_news' };
+const LS = { tok:'snews_token', me:'snews_me', marks:'snews_marks', msg:'snews_msg', ap:'snews_ap', pay:'snews_pay', fcm:'snews_fcm', inbox:'snews_inbox', news:'snews_news', surveys:'snews_surveys' };
 const store = { get:k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } },
                 set:(k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
 let token = store.get(LS.tok);
@@ -553,7 +570,7 @@ function showMain() {
   $('login').classList.add('hidden'); $('main').classList.remove('hidden');
   renderHeader(); renderQR();
   renderMarks(store.get(LS.marks)); renderMsgs(store.get(LS.msg)); renderAppeals(store.get(LS.ap)); renderPay(store.get(LS.pay));
-  renderInbox(store.get(LS.inbox)); renderNews(store.get(LS.news));
+  renderInbox(store.get(LS.inbox)); renderNews(store.get(LS.news)); renderSurveys(store.get(LS.surveys));
   openTab((location.hash || '#home').slice(1));
   refresh();
   setupPush(false);
@@ -576,7 +593,7 @@ function renderQR() {
 }
 
 async function refresh() {
-  loadNews();
+  loadNews(); loadSurveys();
   try {
     const [m, marks, msgs, aps, pay] = await Promise.all([
       api('me'), api('mymarks', { days: 31 }), api('messages'), api('appeals'), api('payslips')
@@ -682,7 +699,7 @@ async function loadNews() {
 function renderNews(items) {
   const list = $('newsList');
   const unread = (items || []).filter(n => !n.read).length;
-  $('homeBadge').textContent = unread; $('homeBadge').classList.toggle('hidden', !unread);
+  homeBadge();
   if (!items) { list.innerHTML = '<div class="empty">Завантаження…</div>'; return; }
   if (!items.length) { list.innerHTML = '<div class="empty"><b>Новин поки немає</b><br>Тут зʼявлятимуться новини компанії.</div>'; return; }
   const sorted = items.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
@@ -716,6 +733,64 @@ function renderNews(items) {
     } catch (e) { b.disabled = false; if (e.message !== 'auth') toast('Немає зв’язку. Спробуйте пізніше.'); }
   });
 }
+// ---------- головна: лічильник = непрочитані новини + опитування без відповіді ----------
+function homeBadge() {
+  const n = (store.get(LS.news) || []).filter(x => !x.read).length + (store.get(LS.surveys) || []).filter(x => !x.answer).length;
+  $('homeBadge').textContent = n; $('homeBadge').classList.toggle('hidden', !n);
+}
+
+// ---------- головна: опитування ----------
+const svEdit = {};                                   // id → true, коли працівник натиснув «Змінити»
+async function loadSurveys() {
+  try {
+    const j = await api('surveys');
+    if (j.ok && Array.isArray(j.items)) { store.set(LS.surveys, j.items); renderSurveys(j.items); }
+  } catch (e) {}
+}
+function renderSurveys(items) {
+  const list = $('surveyList');
+  list.innerHTML = (items || []).map(s => {
+    const id = esc(s.id), opts = s.options || [];
+    const short = opts.every(o => String(o).length <= 3);
+    const body = s.answer && !svEdit[s.id]
+      ? `<div class="done"><span>✔ Ваша відповідь: ${esc(s.answer)}</span><button data-edit="${id}">Змінити</button></div>`
+      : (opts.length
+          ? `<div class="opts${short ? '' : ' wide'}" role="radiogroup" aria-label="${esc(s.question)}">${opts.map(o =>
+              `<button class="chip${o === s.answer ? ' on' : ''}" role="radio" aria-checked="${o === s.answer}" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div>`
+          : `<textarea placeholder="Ваша відповідь" maxlength="500">${esc(s.answer)}</textarea>`)
+        + `<button class="btn" data-send="${id}"${opts.length && !s.answer ? ' disabled' : ''}>Надіслати</button>`;
+    return `<article class="card survey" data-id="${id}">
+      <span class="tag">Опитування</span>
+      <h3>${esc(s.question)}</h3>
+      ${s.hint ? `<div class="hint">${esc(s.hint)}</div>` : ''}
+      ${body}</article>`;
+  }).join('');
+  homeBadge();
+  list.querySelectorAll('.survey').forEach(card => {
+    card.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => {
+      card.querySelectorAll('[data-opt]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+      card.querySelector('[data-send]').disabled = false;
+    });
+    const ed = card.querySelector('[data-edit]');
+    if (ed) ed.onclick = () => { svEdit[ed.dataset.edit] = true; renderSurveys(store.get(LS.surveys)); };
+    const send = card.querySelector('[data-send]');
+    if (send) send.onclick = async () => {
+      const pick = card.querySelector('[data-opt].on'), ta = card.querySelector('textarea');
+      const answer = pick ? pick.dataset.opt : ta ? ta.value.trim() : '';
+      if (!answer) { toast('Оберіть або напишіть відповідь'); return; }
+      send.disabled = true;
+      try {
+        const j = await api('surveyanswer', { id: send.dataset.send, answer });
+        if (!j.ok) { send.disabled = false; toast(j.msg || 'Не вдалося надіслати'); return; }
+        delete svEdit[send.dataset.send];
+        if (Array.isArray(j.items)) store.set(LS.surveys, j.items);
+        renderSurveys(store.get(LS.surveys));
+        toast('Дякуємо, відповідь збережено');
+      } catch (e) { send.disabled = false; if (e.message !== 'auth') toast('Немає зв’язку. Спробуйте пізніше.'); }
+    };
+  });
+}
+
 function newsSet(id, patch, action) {
   const all = store.get(LS.news) || [];
   const it = all.find(x => String(x.id) === String(id)); if (it) Object.assign(it, patch);
