@@ -297,6 +297,8 @@
   .survey .hint { margin-top:var(--space-2); font-size:15px; line-height:22px; color:var(--ink-muted); max-width:65ch; }
   .survey .opts { display:grid; grid-template-columns:repeat(auto-fill, minmax(56px, 1fr)); gap:var(--space-2); margin-top:var(--space-4); }
   .survey .opts .chip { padding:0; min-height:48px; border-radius:var(--radius-sm); font-size:17px; font-variant-numeric:tabular-nums; }
+  .survey .opts.mid { grid-template-columns:repeat(auto-fit, minmax(64px, 1fr)); }
+  .survey .opts.mid .chip { font-size:16px; }
   .survey .opts.wide { display:flex; flex-wrap:wrap; }
   .survey .opts.wide .chip { padding:0 var(--space-4); font-size:15px; }
   .survey textarea { min-height:80px; }
@@ -751,11 +753,12 @@ function renderSurveys(items) {
   const list = $('surveyList');
   list.innerHTML = (items || []).map(s => {
     const id = esc(s.id), opts = s.options || [];
-    const short = opts.every(o => String(o).length <= 3);
+    const len = Math.max(0, ...opts.map(o => String(o).length));
+    const cls = len <= 3 ? '' : len <= 7 ? ' mid' : ' wide';
     const body = s.answer && !svEdit[s.id]
-      ? `<div class="done"><span>✔ Ваша відповідь: ${esc(s.answer)}</span><button data-edit="${id}">Змінити</button></div>`
+      ? `<div class="done"><span>✔ Ви обрали: <b style="white-space:nowrap">${esc(s.answer)}</b></span><button data-edit="${id}">Змінити</button></div>`
       : (opts.length
-          ? `<div class="opts${short ? '' : ' wide'}" role="radiogroup" aria-label="${esc(s.question)}">${opts.map(o =>
+          ? `<div class="opts${cls}" role="radiogroup" aria-label="${esc(s.question)}">${opts.map(o =>
               `<button class="chip${o === s.answer ? ' on' : ''}" role="radio" aria-checked="${o === s.answer}" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div>`
           : `<textarea placeholder="Ваша відповідь" maxlength="500">${esc(s.answer)}</textarea>`)
         + `<button class="btn" data-send="${id}"${opts.length && !s.answer ? ' disabled' : ''}>Надіслати</button>`;

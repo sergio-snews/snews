@@ -33,7 +33,7 @@ function setupSurveySheets() {
     sh.setColumnWidth(2, 280); sh.setColumnWidth(3, 320); sh.setColumnWidth(4, 320);
     sh.appendRow(['shoes-ng', 'Який у вас розмір взуття?',
       'Готуємо новорічний сюрприз для кожного. Відповідь бачить лише відділ кадрів.',
-      '35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47', true, '', '']);
+      '36-38, 39-41, 42-43, 44-46', true, '', '']);
   }
   let ans = ss.getSheetByName(SURVEY_ANS_SHEET);
   if (!ans) {
