@@ -239,9 +239,24 @@
     dup:  '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     save: '<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'
   };
+  // Свята: місяць*100 + день → привітання (без «!» і без імені)
+  const HOLIDAYS = {
+    1230: 'З наступаючим Новим роком', 1231: 'З наступаючим Новим роком', 101: 'З Новим роком', 102: 'З Новим роком',
+    1224: 'Веселих свят', 1225: 'З Різдвом Христовим', 308: 'З 8 Березня', 628: 'З Днем Конституції',
+    706: 'З днем народження SERGIO', 715: 'З Днем Державності', 824: 'З Днем Незалежності', 1001: 'З Днем захисників і захисниць'
+  };
+  function holiday(d) { return HOLIDAYS[(d.getMonth() + 1) * 100 + d.getDate()] || ''; }
   function greeting() {
-    const h = new Date().getHours();
+    const d = new Date(), h = d.getHours();
+    if (holiday(d)) return holiday(d) + '!';
     return h < 12 ? 'Доброго ранку!' : h < 18 ? 'Доброго дня!' : 'Доброго вечора!';
+  }
+  // Побажання при завершенні роботи: свято → пʼятниця → звичайне
+  function goodbye() {
+    const d = new Date();
+    if (holiday(d)) return holiday(d) + '!';
+    if (d.getDay() === 5) return 'Дякую за тиждень! Гарних вихідних!';
+    return 'До побачення, гарного вечора!';
   }
   // type: ok | out | err | dup | save
   function show(type, big, name, pill, sub, ms) {
@@ -340,7 +355,7 @@
       if (!res.ok) { beep(false); show('err', 'Не вдалося відмітити', '', '', res.msg || 'Спробуйте ще раз або зверніться до відділу кадрів'); }
       else if (res.duplicate) { beep(true); show('dup', 'Вже відмічено', res.name, (res.type === 'Прихід' ? 'Початок роботи ' : 'Завершення роботи ') + res.time, '', 2500); }
       else if (res.type === 'Прихід') { beep(true); show('ok', greeting(), res.name, 'Початок роботи ' + res.time, 'Гарного робочого дня!'); }
-      else { beep(true); show('out', 'Дякуємо!', res.name, 'Завершення роботи ' + res.time, 'До побачення, гарного вечора!'); }
+      else { beep(true); show('out', 'Дякуємо!', res.name, 'Завершення роботи ' + res.time, goodbye()); }
     } catch (e) {
       online = false;
       payload.offline = true;

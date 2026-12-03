@@ -307,6 +307,14 @@
                        color:var(--ink); font-size:15px; line-height:22px; font-weight:600; }
   .survey .done button { min-height:44px; padding:0 var(--space-3); border:0; background:none; color:var(--brand-magenta); font-size:15px; font-weight:600; }
 
+  /* ---------- Побажання від керівника (пʼятниця–неділя) ---------- */
+  .wish { box-shadow:inset 0 4px 0 var(--brand-pink), var(--shadow-card); }
+  .wish .tag { display:inline-block; margin-bottom:var(--space-2); padding:2px var(--space-3); border-radius:var(--radius-pill);
+               background:var(--brand-pink); color:var(--ink); font-size:12px; line-height:16px; font-weight:700; }
+  .wish h3 { font-family:var(--font-heading); font-weight:700; font-size:20px; line-height:26px; }
+  .wish p { margin-top:var(--space-2); font-size:17px; line-height:26px; max-width:65ch; white-space:pre-line; }
+  .wish .sign { margin-top:var(--space-3); font-size:15px; line-height:22px; font-weight:600; color:var(--brand-plum); }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; }
   }
@@ -364,6 +372,7 @@
       <button class="myqr" id="homeQr"><svg class="ic"><use href="#i-qr"/></svg>Мій QR</button>
       <div><b>Відмітитись</b><span>Покажіть QR-код камері термінала при приході та при виході</span></div>
     </div>
+    <div id="wishBox"></div>
     <div id="surveyList"></div>
     <h2>Новини</h2>
     <div id="newsList"></div>
@@ -667,6 +676,13 @@ function vocative(n) {                                   // кличний ві�
   if (/[бвдзлмнпрстфхц]$/.test(low)) return n + 'е';
   return n;
 }
+// Свята: місяць*100 + день → привітання (без «!» і без імені)
+const HOLIDAYS = {
+  1230: 'З наступаючим Новим роком', 1231: 'З наступаючим Новим роком', 101: 'З Новим роком', 102: 'З Новим роком',
+  1224: 'Веселих свят', 1225: 'З Різдвом Христовим', 308: 'З 8 Березня', 628: 'З Днем Конституції',
+  706: 'З днем народження SERGIO', 715: 'З Днем Державності', 824: 'З Днем Незалежності', 1001: 'З Днем захисників і захисниць'
+};
+function holiday(d) { return HOLIDAYS[(d.getMonth() + 1) * 100 + d.getDate()] || ''; }
 function renderHello() {
   if (!me) return;
   const d = new Date(), h = d.getHours();
@@ -674,11 +690,31 @@ function renderHello() {
           : h < 12 ? 'Добрий ранок'
           : h < 18 ? 'Добрий день'
           : 'Добрий вечір';
+  // Свято — замість звичайного привітання; з пʼятниці 12:00 до неділі 18:00 — «Гарних вихідних»
+  const wd = d.getDay();
+  const weekend = (wd === 5 && h >= 12) || wd === 6 || (wd === 0 && h < 18);
+  const text = holiday(d) || (weekend ? 'Гарних вихідних' : g);
   const n = vocative(firstName());
-  $('hGreet').textContent = n ? g + ', ' + n : g;
+  $('hGreet').textContent = n ? text + ', ' + n : text;
+  renderWish(weekend);
   $('hDate').textContent = WDAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + (me.dept ? ' · ' + me.dept : '');
 }
 $('homeQr').onclick = () => openTab('qr');
+
+// ---------- головна: побажання від керівника (з пʼятниці 12:00 до неділі 18:00) ----------
+// Щоб змінити текст — правте тільки ці три рядки.
+const WISH = {
+  title: 'Дякую за тиждень',
+  text: 'Дякую вам за вашу працю, турботу і кожну зроблену справу цього тижня.\nВідпочивайте, побудьте з рідними і набирайтеся сил. Гарних вихідних!',
+  sign: 'Ваша Олена Большакова'
+};
+function renderWish(show) {
+  $('wishBox').innerHTML = !show ? '' : `<article class="card wish">
+    <span class="tag">Від керівника</span>
+    <h3>${esc(WISH.title)}</h3>
+    <p>${esc(WISH.text)}</p>
+    <div class="sign">${esc(WISH.sign)}</div></article>`;
+}
 
 // ---------- головна: новини ----------
 function fmtDate(s) {
