@@ -1,0 +1,110 @@
+/**
+ * SNEWS — розсилка в Telegram і на телефон (push):
+ *   • нове опитування → тим, хто ще не відповів (лише з 9:00 до 20:00, один раз на опитування)
+ *   • пʼятниця 16:00 → подяка за тиждень від керівника (один раз на пʼятницю)
+ * Вставте окремим файлом (notify.gs) у той самий проєкт, де Код.gs і survey.gs.
+ * Один раз запустіть setupNotify — далі щогодинний тригер робить усе сам.
+ */
+
+const NOTIFY_FROM = 9;    // не надсилати про опитування раніше цієї години
+const NOTIFY_TO   = 20;   // і пізніше цієї
+// Текст подяки — той самий, що на картці в застосунку
+const WISH_TG = {
+  title: 'Дякую за тиждень!',
+  text: 'За ваші старання, небайдужість і кожну справу, зроблену з душею.\nНехай вихідні будуть теплими, затишними та сповненими маленьких радощів.',
+  sign: 'Ваша Олена Большакова'
+};
+
+/** Запустіть один раз вручну (▶). Нічого не надсилає одразу — лише вмикає щогодинну перевірку. */
+function setupNotify() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'notifyHourly') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('notifyHourly').timeBased().everyHours(1).create();
+  Logger.log('Розсилку увімкнено: опитування — з ' + NOTIFY_FROM + ':00 до ' + NOTIFY_TO + ':00, подяка — у пʼятницю о 16:00.');
+}
+
+/** Щогодинний тригер */
+function notifyHourly() {
+  const tz = Session.getScriptTimeZone();
+  const now = new Date();
+  const h = Number(Utilities.formatDate(now, tz, 'H'));
+  const dow = Number(Utilities.formatDate(now, tz, 'u'));   // 1 = Пн … 5 = Пт … 7 = Нд
+  const day = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+  const props = PropertiesService.getScriptProperties();
+  const reach = reachable_();
+  if (!Object.keys(reach).length) return;
+  const out = [];
+
+  // Пʼятниця, 16:00 — подяка всім
+  if (dow === 5 && h === 16 && !props.getProperty('wish_' + day)) {
+    props.setProperty('wish_' + day, '1');
+    Object.keys(reach).forEach(code => out.push({ code: code, title: WISH_TG.title, body: WISH_TG.text + '\n\n' + WISH_TG.sign, tag: 'home' }));
+  }
+
+  // Нові опитування — тим, хто ще не відповів
+  if (h >= NOTIFY_FROM && h < NOTIFY_TO) {
+    const sent = JSON.parse(props.getProperty('svNotified') || '{}');
+    const fresh = {};
+    allEmployees_().forEach(emp => {
+      if (!reach[emp.code]) return;
+      surveyList_(emp).items.forEach(s => {
+        if (sent[s.id]) return;
+        fresh[s.id] = 1;
+        if (!s.answer) out.push({ code: emp.code, title: 'Нове опитування в SNEWS', body: s.question + '\nВідповісти — на головній у застосунку.', tag: 'home' });
+      });
+    });
+    if (Object.keys(fresh).length) props.setProperty('svNotified', JSON.stringify(Object.assign(sent, fresh)));
+  }
+
+  if (out.length) broadcast_(out);
+}
+
+/** Коди працівників, яким є куди надсилати: пристрій зі сповіщеннями або Telegram */
+function reachable_() {
+  const out = {};
+  const dev = sheet_(SHEET_DEVICE, DEVICE_HEADERS);
+  if (dev.getLastRow() > 1) dev.getRange(2, 1, dev.getLastRow() - 1, 2).getValues().forEach(r => { if (r[0] && r[1]) out[String(r[0]).toUpperCase()] = true; });
+  Object.keys(tgChats_()).forEach(c => out[c] = true);
+  return out;
+}
+
+/** Масова розсилка: [{code, title, body, tag}] — Telegram (повний текст) + push (коротко), пачками */
+function broadcast_(list) {
+  const tgToken = PropertiesService.getScriptProperties().getProperty('tgToken');
+  const chats = tgChats_();
+  const devs = {};
+  const dev = sheet_(SHEET_DEVICE, DEVICE_HEADERS);
+  if (dev.getLastRow() > 1) dev.getRange(2, 1, dev.getLastRow() - 1, 2).getValues().forEach(r => {
+    const c = String(r[0]).toUpperCase();
+    if (c && r[1]) (devs[c] = devs[c] || []).push(r[1]);
+  });
+  const fcmUrl = 'https://fcm.googleapis.com/v1/projects/' + FIREBASE_PROJECT + '/messages:send';
+  const fcmHeaders = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'x-goog-user-project': FIREBASE_PROJECT };
+
+  const reqs = [];
+  list.forEach(m => {
+    const link = APP_URL + (m.tag ? '#' + m.tag : '');
+    if (tgToken) (chats[m.code] || []).forEach(chat => reqs.push({
+      url: 'https://api.telegram.org/bot' + tgToken + '/sendMessage', method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({ chat_id: chat, parse_mode: 'HTML', disable_web_page_preview: true,
+        text: '<b>' + esc_(m.title) + '</b>\n' + esc_(m.body) + '\n<a href="' + link + '">Відкрити SNEWS</a>' })
+    }));
+    (devs[m.code] || []).forEach(token => reqs.push({
+      url: fcmUrl, method: 'post', contentType: 'application/json', headers: fcmHeaders, muteHttpExceptions: true,
+      payload: JSON.stringify({ message: {
+        token: token,
+        notification: { title: m.title, body: short_(m.body) },
+        data: { tag: m.tag || '' },
+        webpush: { notification: { icon: APP_URL + 'icon-192.png', badge: APP_URL + 'badge-72.png', tag: m.tag || 'snews' },
+                   fcm_options: { link: link } }
+      } })
+    }));
+  });
+
+  let ok = 0;
+  for (let i = 0; i < reqs.length; i += 50) {
+    try {
+      UrlFetchApp.fetchAll(reqs.slice(i, i + 50)).forEach(r => { if (r.getResponseCode() < 300) ok++; });
+    } catch (err) { console.warn('broadcast: ' + err); }
+  }
+  Logger.log('Розсилка: ' + list.length + ' працівникам, доставлено ' + ok + ' з ' + reqs.length);
+}
