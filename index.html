@@ -243,6 +243,9 @@
   .wk .acts #rcRej { border-color:var(--danger); color:var(--danger); }
   .wk img.ph { max-width:100%; border-radius:var(--radius-sm); margin-top:var(--space-2); }
 
+  /* ---------- архів (старіші записи під кнопкою) ---------- */
+  .btn.arch { margin:var(--space-2) 0 var(--space-3); min-height:44px; font-size:13px; font-weight:600; border-color:var(--border); color:var(--ink-muted); }
+
   /* ---------- шторки, тост ---------- */
   .sheet { position:fixed; inset:0; z-index:10; background:rgba(42,15,38,.45); display:flex; align-items:flex-end; justify-content:center; }
   .sheet .in { background:var(--surface); width:100%; max-width:720px; border-radius:var(--radius-lg) var(--radius-lg) 0 0;
@@ -941,6 +944,21 @@ function renderPay(items) {
   });
 }
 
+// ---------- архів: головне видно одразу, старіше — під кнопкою «Архів (N)» ----------
+const ARCH_SHOW = 5;                      // скільки останніх записів видно без архіву
+const archOpen = {};                      // назва списку → чи розгорнуто архів
+function withArchive(name, shown, hidden) {
+  if (!hidden.length) return shown.join('');
+  const open = !!archOpen[name];
+  return shown.join('') +
+    `<button class="btn ghost arch" data-arch="${name}">${open ? 'Згорнути архів' : 'Архів (' + hidden.length + ')'}</button>` +
+    (open ? hidden.join('') : '');
+}
+function bindArchive(list, rerender) {
+  const b = list.querySelector('[data-arch]');
+  if (b) b.onclick = () => { archOpen[b.dataset.arch] = !archOpen[b.dataset.arch]; rerender(); };
+}
+
 // ---------- повідомлення ----------
 function renderMsgs(items) {
   const list = $('msgList');
@@ -948,13 +966,18 @@ function renderMsgs(items) {
   ['navBadge', 'segBadge'].forEach(id => { $(id).textContent = unread; $(id).classList.toggle('hidden', !unread); });
   if (!items) { list.innerHTML = '<div class="empty">Завантаження…</div>'; return; }
   if (!items.length) { list.innerHTML = '<div class="empty">Повідомлень поки немає</div>'; return; }
-  list.innerHTML = items.map(m => {
+  // 5 останніх і всі непрочитані — одразу; решта — в архіві
+  const shown = [], hidden = [];
+  items.forEach((m, i) => {
     const cls = m.kind === 'Подяка' ? 'thanks' : (m.kind === 'Зауваження' ? 'remark' : '');
     const icon = m.kind === 'Подяка' ? '💚 ' : (m.kind === 'Зауваження' ? '❗ ' : '');
-    return `<div class="card msg${m.read ? '' : ' unread'}" data-id="${esc(m.id)}">
+    const html = `<div class="card msg${m.read ? '' : ' unread'}" data-id="${esc(m.id)}">
       <div class="top"><span class="kind ${cls}">${icon}${esc(m.kind || 'Повідомлення')}</span><span>${esc(m.date)}</span></div>
       <div class="txt">${esc(m.text)}</div></div>`;
-  }).join('');
+    (i < ARCH_SHOW || !m.read ? shown : hidden).push(html);
+  });
+  list.innerHTML = withArchive('msg', shown, hidden);
+  bindArchive(list, () => renderMsgs(store.get(LS.msg)));
   list.querySelectorAll('.msg.unread').forEach(el => el.onclick = async () => {
     el.classList.remove('unread');
     const all = store.get(LS.msg) || [];
@@ -970,14 +993,17 @@ function renderAppeals(all) {
   const list = $('apList');
   if (!items) { list.innerHTML = ''; return; }
   if (!items.length) { list.innerHTML = '<div class="empty">Ви ще не надсилали звернень</div>'; return; }
-  list.innerHTML = items.map(a => {
+  const html = items.map(a => {
     const color = a.status === 'Нове' ? 'var(--amber)' : 'var(--gd)';
     return `<div class="card ap">
       <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px">
         <span><b style="color:var(--ink)">${esc(a.type)}</b> · ${esc(a.time)}</span><span class="status" style="color:${color}">${esc(a.status === 'Нове' ? 'Надіслано' : a.status)}</span></div>
       <div style="white-space:pre-wrap">${esc(a.text)}${a.hasPhoto ? ' 📎' : ''}</div>
       ${a.reply ? `<div class="reply"><b>Відділ кадрів:</b> ${esc(a.reply)}</div>` : ''}</div>`;
-  }).join('');
+  });
+  // 5 останніх — одразу; решта — в архіві
+  list.innerHTML = withArchive('ap', html.slice(0, ARCH_SHOW), html.slice(ARCH_SHOW));
+  bindArchive(list, () => renderAppeals(store.get(LS.ap)));
 }
 
 function seg(which) {
@@ -1035,12 +1061,15 @@ function renderWork(items) {
   const list = $('wkList');
   if (!items) { list.innerHTML = ''; return; }
   if (!items.length) { list.innerHTML = '<div class="empty">Помітили несправність, маєте ідею або чогось бракує для роботи?<br>Напишіть — відповідальний побачить одразу.</div>'; return; }
-  list.innerHTML = items.map(a => `<div class="card wk">
+  const html = items.map(a => `<div class="card wk">
       <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px">
         <span><b style="color:var(--ink)">${esc(a.type)}</b> · ${esc(a.time)}</span>
         <span class="st ${stCls(a.status)}">${esc(a.status === 'Нове' ? 'Надіслано' : a.status)}</span></div>
       <div style="white-space:pre-wrap">${esc(a.text)}${a.hasPhoto ? ' 📎' : ''}</div>
-      ${a.reply ? `<div class="reply" style="margin-top:10px;padding:10px 12px;background:var(--gl);border-radius:12px;white-space:pre-wrap"><b>${esc(a.who || 'Відповідь')}:</b> ${esc(a.reply)}</div>` : ''}</div>`).join('');
+      ${a.reply ? `<div class="reply" style="margin-top:10px;padding:10px 12px;background:var(--gl);border-radius:12px;white-space:pre-wrap"><b>${esc(a.who || 'Відповідь')}:</b> ${esc(a.reply)}</div>` : ''}</div>`);
+  // 5 останніх — одразу; решта — в архіві
+  list.innerHTML = withArchive('wk', html.slice(0, ARCH_SHOW), html.slice(ARCH_SHOW));
+  bindArchive(list, () => renderAppeals(store.get(LS.ap)));
 }
 
 let wkPhoto = null;
@@ -1096,7 +1125,9 @@ function renderInbox(items) {
   const list = $('inList');
   if (!items) { list.innerHTML = '<div class="empty">Завантаження…</div>'; return; }
   if (!items.length) { list.innerHTML = '<div class="empty">Нових повідомлень немає 👍</div>'; return; }
-  list.innerHTML = items.map(a => `<div class="card wk" data-id="${a.id}">
+  // незакриті («Нове», «В роботі») — завжди видно; виконані й відхилені — в архіві
+  const closed = a => a.status === 'Виконано' || a.status === 'Відхилено';
+  const card = a => `<div class="card wk" data-id="${a.id}">
       <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:4px">
         <span><b style="color:var(--ink)">${esc(a.type)}</b> · ${esc(a.time)}</span>
         <span class="st ${stCls(a.status)}">${esc(a.status)}</span></div>
@@ -1105,7 +1136,11 @@ function renderInbox(items) {
       ${a.photo ? `<div style="margin-top:8px"><a href="${esc(a.photo)}" target="_blank" rel="noopener" style="color:var(--gd);font-weight:600">📎 Відкрити фото</a></div>` : ''}
       ${a.reply ? `<div class="reply" style="margin-top:10px;padding:10px 12px;background:var(--gl);border-radius:12px;white-space:pre-wrap"><b>${esc(a.who || 'Відповідь')}:</b> ${esc(a.reply)}</div>` : ''}
       ${a.status === 'Виконано' || a.status === 'Відхилено' ? '' : '<div class="acts"><button class="rcOpen">Відреагувати</button></div>'}
-    </div>`).join('');
+    </div>`;
+  const open = items.filter(a => !closed(a)).map(card);
+  const done = items.filter(closed).map(card);
+  list.innerHTML = (open.length ? '' : '<div class="empty">Нових повідомлень немає 👍</div>') + withArchive('in', open, done);
+  bindArchive(list, () => renderInbox(store.get(LS.inbox)));
   list.querySelectorAll('.rcOpen').forEach(b => b.onclick = () => openReact(Number(b.closest('.wk').dataset.id)));
 }
 
