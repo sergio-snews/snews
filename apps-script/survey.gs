@@ -9,6 +9,8 @@
  *
  * Стовпчик H «Показувати, якщо» (необовʼязковий): ID=відповідь, наприклад «lunch-1=Так — я за».
  * Тоді питання зʼявиться лише після такої відповіді на вказане опитування.
+ * Стовпчик I «Ілюстрація» (необовʼязковий): назва картинки з папки img/ застосунку
+ * (наприклад «survey-lunch.png») або повне посилання https://…
  *
  * emp — працівник, якого ваш скрипт уже знайшов за токеном: потрібні emp.code, emp.name, emp.dept.
  */
@@ -63,7 +65,7 @@ function surveyList_(emp) {
   const sh = ss.getSheetByName(SURVEY_SHEET);
   if (!sh || sh.getLastRow() < 2) return { ok: true, items: [] };
 
-  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 8).getValues();
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 9).getValues();
   const mine = surveyAnswersFor_(ss, emp.code);
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -95,7 +97,8 @@ function surveyList_(emp) {
       question: q,
       hint: String(r[2] || ''),
       options: String(r[3] || '').split(',').map(s => s.trim()).filter(Boolean),
-      answer: mine[id] || ''
+      answer: mine[id] || '',
+      image: String(r[8] || '').trim()   // стовпчик I «Ілюстрація»: назва файлу з папки img/ або посилання
     });
   });
   return { ok: true, items: items };

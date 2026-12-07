@@ -302,6 +302,8 @@
   .survey .opts.wide { display:flex; flex-wrap:wrap; }
   .survey .opts.wide .chip { padding:0 var(--space-4); font-size:15px; }
   .survey textarea { min-height:80px; }
+  .survey .art { float:right; width:96px; height:auto; margin:0 0 var(--space-2) var(--space-3); pointer-events:none; }
+  .survey.has-art .done, .survey.has-art .opts, .survey.has-art textarea, .survey.has-art .btn { clear:both; }
   .survey .done { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); margin-top:var(--space-4); }
   .survey .done span { padding:var(--space-1) var(--space-3); border-radius:var(--radius-pill); background:var(--brand-lime);
                        color:var(--ink); font-size:15px; line-height:22px; font-weight:600; }
@@ -799,7 +801,9 @@ function renderSurveys(items) {
               `<button class="chip${o === s.answer ? ' on' : ''}" role="radio" aria-checked="${o === s.answer}" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div>`
           : `<textarea placeholder="Ваша відповідь" maxlength="500">${esc(s.answer)}</textarea>`)
         + `<button class="btn" data-send="${id}"${opts.length && !s.answer ? ' disabled' : ''}>Надіслати</button>`;
-    return `<article class="card survey" data-id="${id}">
+    const img = s.image ? (/^https?:\/\//i.test(s.image) ? s.image : 'img/' + s.image) : '';
+    return `<article class="card survey${img ? ' has-art' : ''}" data-id="${id}">
+      ${img ? `<img class="art" src="${esc(img)}" alt="" loading="lazy">` : ''}
       <span class="tag">Опитування</span>
       <h3>${esc(s.question)}</h3>
       ${s.hint ? `<div class="hint">${esc(s.hint)}</div>` : ''}
