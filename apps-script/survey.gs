@@ -7,6 +7,9 @@
  *   surveys       → активні опитування для працівника разом з його відповіддю
  *   surveyanswer  → { id, answer } зберегти або змінити відповідь, повертає оновлений список
  *
+ * Стовпчик H «Показувати, якщо» (необовʼязковий): ID=відповідь, наприклад «lunch-1=Так — я за».
+ * Тоді питання зʼявиться лише після такої відповіді на вказане опитування.
+ *
  * emp — працівник, якого ваш скрипт уже знайшов за токеном: потрібні emp.code, emp.name, emp.dept.
  */
 
@@ -60,7 +63,7 @@ function surveyList_(emp) {
   const sh = ss.getSheetByName(SURVEY_SHEET);
   if (!sh || sh.getLastRow() < 2) return { ok: true, items: [] };
 
-  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues();
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 8).getValues();
   const mine = surveyAnswersFor_(ss, emp.code);
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -75,6 +78,17 @@ function surveyList_(emp) {
     if (forWho) {
       const depts = forWho.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
       if (depts.length && depts.indexOf(myDept) < 0) return;
+    }
+    // Стовпчик H «Показувати, якщо»: lunch-1=Так — я за
+    // питання видно лише тим, хто на опитування lunch-1 відповів «Так — я за»
+    const cond = String(r[7] || '').trim();
+    if (cond) {
+      const eq = cond.indexOf('=');
+      const needId = (eq < 0 ? cond : cond.slice(0, eq)).trim();
+      const needAns = eq < 0 ? '' : cond.slice(eq + 1).trim().toLowerCase();
+      const got = String(mine[needId] || '').trim().toLowerCase();
+      if (!got) return;                                   // ще не відповів на попереднє
+      if (needAns && got !== needAns) return;             // відповів інакше
     }
     items.push({
       id: id,
