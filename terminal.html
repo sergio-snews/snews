@@ -53,6 +53,8 @@
   .overlay.err  { background:var(--magenta); color:#fff; }
   .overlay.dup  { background:var(--cosmic); color:var(--warm); }
   .overlay.save { background:var(--purple); color:#fff; }
+  .overlay.read { background:var(--cosmic); color:var(--warm); }
+  .overlay.read .ovIcon { background:rgba(255,255,255,.18); }
   .ovTop { display:flex; justify-content:space-between; align-items:center; gap:20px; }
   .ovTop img { height:min(9.5vh, 76px); width:auto; display:block; filter:brightness(0) invert(1); }
   .ovTop span { font-size:clamp(16px,2.8vh,22px); font-weight:700; opacity:.75; }
@@ -150,6 +152,9 @@
   const LS = { cfg: 'sergio_terminal_cfg', queue: 'sergio_terminal_queue' };
   const COOLDOWN_MS = 8000;      // той самий код не обробляємо повторно 8 сек
   const RETRY_MS = 30000;        // повтор відправки черги
+  const SEND_TIMEOUT_MS = 5000;  // скільки чекаємо Google при відмітці, далі — в чергу
+  const FLUSH_TIMEOUT_MS = 20000;// скільки чекаємо при повторній відправці черги (фоном)
+  const QUEUE_PHOTO_MAX = 30;    // у черзі зберігаємо фото лише для перших 30 відміток
 
   // ---------- конфіг ----------
   let cfg = JSON.parse(localStorage.getItem(LS.cfg) || '{}');
@@ -237,7 +242,8 @@
     out:  '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
     err:  '<path d="M18 6 6 18M6 6l12 12"/>',
     dup:  '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    save: '<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'
+    save: '<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+    read: '<path d="M20 6 9 17l-5-5"/>'
   };
   // Свята: місяць*100 + день → привітання (без «!» і без імені)
   const HOLIDAYS = {
@@ -258,7 +264,7 @@
     if (d.getDay() === 5) return 'Дякую за тиждень! Гарних вихідних!';
     return 'До побачення, гарного вечора!';
   }
-  // type: ok | out | err | dup | save
+  // type: ok | out | err | dup | save | read
   function show(type, big, name, pill, sub, ms) {
     const ov = $('overlay');
     ov.className = 'overlay show ' + type;
@@ -272,7 +278,18 @@
 
   // ---------- черга офлайн ----------
   const getQ = () => JSON.parse(localStorage.getItem(LS.queue) || '[]');
-  const setQ = q => { localStorage.setItem(LS.queue, JSON.stringify(q)); renderStatus(); };
+  // Якщо памʼять браузера закінчилась — прибираємо фото (з найстаріших), але саму відмітку зберігаємо
+  const setQ = q => {
+    for (;;) {
+      try { localStorage.setItem(LS.queue, JSON.stringify(q)); break; }
+      catch (e) {
+        const withPhoto = q.find(x => x.photo);
+        if (!withPhoto) { console.warn('Черга не вміщається в памʼять', e); break; }
+        withPhoto.photo = '';
+      }
+    }
+    renderStatus();
+  };
   let online = true;
   function renderStatus(text) {
     const q = getQ().length;
@@ -280,9 +297,14 @@
       (q ? ` · <span class="q">у черзі: ${q}</span>` : '');
   }
 
-  async function post(payload) {
-    const r = await fetch(cfg.api, { method: 'POST', body: JSON.stringify(payload) }); // text/plain — без CORS-preflight
-    return r.json();
+  // Відправка з обмеженням часу: якщо Google не відповів — помилка, відмітка піде в чергу
+  async function post(payload, timeoutMs) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeoutMs || SEND_TIMEOUT_MS);
+    try {
+      const r = await fetch(cfg.api, { method: 'POST', body: JSON.stringify(payload), signal: ctrl.signal }); // text/plain — без CORS-preflight
+      return await r.json();
+    } finally { clearTimeout(t); }
   }
 
   let flushing = false;
@@ -291,7 +313,7 @@
     try {
       let q = getQ();
       while (q.length) {
-        try { await post(q[0]); online = true; } catch (e) { online = false; break; }
+        try { await post(q[0], FLUSH_TIMEOUT_MS); online = true; } catch (e) { online = false; break; }
         q.shift(); setQ(q);
       }
     } finally { flushing = false; renderStatus(); }
@@ -337,30 +359,36 @@
   }
 
   function photo() {
-    const w = 480, h = Math.round(video.videoHeight / video.videoWidth * w) || 360;
+    const w = 400, h = Math.round(video.videoHeight / video.videoWidth * w) || 300;
     shot.width = w; shot.height = h;
     const c = shot.getContext('2d');
     c.translate(w, 0); c.scale(-1, 1);       // як у дзеркалі, як бачить людина
     c.drawImage(video, 0, 0, w, h);
-    return shot.toDataURL('image/jpeg', 0.6);
+    return shot.toDataURL('image/jpeg', 0.55);
   }
 
   async function handle(code) {
     if (!/^SG-[0-9A-F]{10}$/.test(code)) { beep(false); show('err', 'Код не розпізнано', '', 'Спробуйте ще раз', 'Покажіть QR-код із застосунку SNEWS'); return; }
     busy = true;
     const payload = { action: 'mark', key: cfg.key, code: code, point: cfg.point || '', photo: photo(), clientTime: new Date().toISOString() };
+    // Одразу показуємо, що код прочитано — людина не водить телефоном вдруге
+    beep(true);
+    show('read', 'Зчитано', '', '', 'Надсилаю відмітку…', SEND_TIMEOUT_MS + 3000);
     try {
-      const res = await post(payload);
+      const res = await post(payload, SEND_TIMEOUT_MS);
       online = true;
       if (!res.ok) { beep(false); show('err', 'Не вдалося відмітити', '', '', res.msg || 'Спробуйте ще раз або зверніться до відділу кадрів'); }
-      else if (res.duplicate) { beep(true); show('dup', 'Вже відмічено', res.name, (res.type === 'Прихід' ? 'Початок роботи ' : 'Завершення роботи ') + res.time, '', 2500); }
-      else if (res.type === 'Прихід') { beep(true); show('ok', greeting(), res.name, 'Початок роботи ' + res.time, 'Гарного робочого дня!'); }
-      else { beep(true); show('out', 'Дякуємо!', res.name, 'Завершення роботи ' + res.time, goodbye()); }
+      else if (res.duplicate) { show('dup', 'Вже відмічено', res.name, (res.type === 'Прихід' ? 'Початок роботи ' : 'Завершення роботи ') + res.time, '', 2500); }
+      else if (res.type === 'Прихід') { show('ok', greeting(), res.name, 'Початок роботи ' + res.time, 'Гарного робочого дня!'); }
+      else { show('out', 'Дякуємо!', res.name, 'Завершення роботи ' + res.time, goodbye()); }
     } catch (e) {
       online = false;
       payload.offline = true;
-      const q = getQ(); q.push(payload); setQ(q);
-      beep(true);
+      try {
+        const q = getQ();
+        if (q.length >= QUEUE_PHOTO_MAX) payload.photo = '';   // довга черга — без фото, щоб не забити памʼять
+        q.push(payload); setQ(q);
+      } catch (err) { console.warn('Не вдалося покласти в чергу', err); }
       const t = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
       show('save', 'Відмітку збережено', '', t, 'Немає інтернету — відмітку буде надіслано автоматично');
     } finally {
@@ -368,6 +396,47 @@
       renderStatus();
     }
   }
+
+  // ---------- самовідновлення ----------
+  // 1) Камера «заснула»: кадр не змінюється 30 сек (живий кадр завжди трохи «шумить») або потік завершився → перезапуск
+  let lastSig = -1, sameSince = Date.now();
+  function frameSig() {
+    if (video.readyState < 2) return -1;
+    const w = 32, h = 24;
+    scan.width = w; scan.height = h;
+    sctx.drawImage(video, 0, 0, w, h);
+    const d = sctx.getImageData(0, 0, w, h).data;
+    let s = 0; for (let i = 0; i < d.length; i += 4) s = (s * 31 + d[i] + d[i + 1] + d[i + 2]) | 0;
+    return s;
+  }
+  function restartCamera(reason) {
+    console.warn('Перезапуск камери:', reason);
+    try { (video.srcObject && video.srcObject.getTracks() || []).forEach(t => t.stop()); } catch (e) {}
+    video.srcObject = null; started = false; lastSig = -1; sameSince = Date.now();
+    start();
+  }
+  setInterval(() => {
+    if (!started || busy) return;
+    const tr = video.srcObject && video.srcObject.getVideoTracks()[0];
+    if (!tr || tr.readyState === 'ended') { restartCamera('потік завершився'); return; }
+    const sig = frameSig();
+    if (sig !== lastSig) { lastSig = sig; sameSince = Date.now(); return; }
+    if (Date.now() - sameSince > 30000) restartCamera('кадр не змінюється');
+  }, 5000);
+
+  // 2) Заборона гасити екран злітає, коли вкладка ховається — запитуємо знову
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && started) { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); }
+  });
+
+  // 3) Нічне перезавантаження сторінки о 03:00 (черга зберігається в памʼяті планшета і не губиться)
+  const bootAt = Date.now();
+  setInterval(() => {
+    const d = new Date();
+    if (d.getHours() === 3 && Date.now() - bootAt > 3600000 && !busy && !$('overlay').classList.contains('show') && !$('settings').classList.contains('show')) {
+      location.reload();
+    }
+  }, 60000);
 
   start();
 })();
