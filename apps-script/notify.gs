@@ -58,6 +58,7 @@ function notifyHourly() {
 
   // Різдвяна листівка — запас, якщо разовий тригер о 17:00 не спрацював
   if (day === '2026-12-24' && h >= 17 && h < NOTIFY_TO) { try { sendXmas(); } catch (err) { console.warn('xmas: ' + err); } }
+  if (day === '2026-12-25' && h >= 10 && h < NOTIFY_TO) { try { sendHolidays(); } catch (err) { console.warn('holidays: ' + err); } }
 
   // Пʼятниця, 16:00 — подяка всім
   // (крім святкових вихідних 25.12.2026 і 01.01.2027)
@@ -112,6 +113,36 @@ function sendXmas() {
       if (staff[code]) ok += tgPhoto_(code, blob, 'Дванадцять подяк 🎄',
         'На Святвечір на столі дванадцять страв. А в мене для вас дванадцять подяк, по одній кожному відділу. Знайдіть свою.\n\n' +
         'Світлого Святвечора і щасливого Різдва!\nВаша Олена Большакова', 'home');
+    });
+    Logger.log('Листівку надіслано: ' + ok);
+  } finally { lock.releaseLock(); }
+}
+
+/** Запустіть один раз (▶): ставить відправлення листівки «З Різдвом та Новим роком» на 25.12.2026 о 10:00. Одразу нічого не надсилає. */
+function scheduleHolidays() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'sendHolidays') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('sendHolidays').timeBased().at(new Date('2026-12-25T10:00:00+02:00')).create();
+  Logger.log('Листівку заплановано на 25.12.2026, 10:00');
+}
+
+/** Листівка «З Різдвом та Новим 2027 роком» у Telegram — один раз, лише 25.12.2026. Скасувати: HOLIDAYS_ON = false */
+const HOLIDAYS_ON = true;
+function sendHolidays() {
+  const now = new Date();
+  if (!HOLIDAYS_ON || now < new Date('2026-12-25T09:55:00+02:00') || now > new Date('2026-12-25T20:00:00+02:00')) return;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    if (props.getProperty('holidays_2027')) return;
+    const blob = UrlFetchApp.fetch(APP_URL + 'img/holidays-2027.jpg').getBlob().setName('holidays-2027.jpg');   // помилка → повтор за годину
+    props.setProperty('holidays_2027', '1');
+    const staff = {};
+    allEmployees_().forEach(e => staff[e.code] = true);
+    let ok = 0;
+    Object.keys(tgChats_()).forEach(code => {
+      if (staff[code]) ok += tgPhoto_(code, blob, 'З Різдвом та Новим 2027 роком!',
+        'Моя крута командо!\nМиру, здоров’я, любові та солодкого життя!\nМіцно обіймаю кожного!\n\nВаша Олена Большакова ❤️', 'home');
     });
     Logger.log('Листівку надіслано: ' + ok);
   } finally { lock.releaseLock(); }
