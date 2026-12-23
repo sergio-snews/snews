@@ -313,6 +313,8 @@
   .survey .done button { min-height:44px; padding:0 var(--space-3); border:0; background:none; color:var(--brand-magenta); font-size:15px; font-weight:600; }
 
   /* ---------- Побажання від керівника (пʼятниця–неділя) ---------- */
+  .xmas { display:block; margin-bottom:var(--space-3); border-radius:var(--radius-lg); overflow:hidden; box-shadow:var(--shadow-card); }
+  .xmas img { display:block; width:100%; height:auto; }
   .wish { box-shadow:inset 0 4px 0 var(--brand-pink), var(--shadow-card); }
   .wish .tag { display:inline-block; margin-bottom:var(--space-2); padding:2px var(--space-3); border-radius:var(--radius-pill);
                background:var(--brand-pink); color:var(--ink); font-size:12px; line-height:16px; font-weight:700; }
@@ -703,6 +705,7 @@ function renderHello() {
   const n = vocative(firstName());
   $('hGreet').textContent = n ? text + ', ' + n : text;
   renderWish(weekend);
+  renderXmas(d);
   $('hDate').textContent = WDAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + (me.dept ? ' · ' + me.dept : '');
 }
 $('homeQr').onclick = () => openTab('qr');
@@ -720,6 +723,13 @@ function renderWish(show) {
     <h3>${esc(WISH.title)}</h3>
     <p>${esc(WISH.text)}</p>
     <div class="sign">${esc(WISH.sign)}</div></article>`;
+}
+
+// ---------- головна: різдвяна листівка (24.12.2026 17:00 – 27.12.2026 включно, замість подяки за тиждень) ----------
+function renderXmas(d) {
+  if (d < new Date('2026-12-24T17:00:00+02:00') || d >= new Date('2026-12-28T00:00:00+02:00')) return;
+  $('wishBox').innerHTML = `<a class="xmas" href="img/xmas-2026.png" target="_blank" rel="noopener"><img src="img/xmas-2026.png" width="1080" height="2760"
+    alt="Дванадцять подяк. На Святвечір на столі дванадцять страв, а в мене для вас дванадцять подяк, по одній кожному відділу. Світлого Святвечора і щасливого Різдва! Ваша Олена Большакова"></a>`;
 }
 
 // ---------- головна: новини ----------

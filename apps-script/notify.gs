@@ -34,8 +34,13 @@ function notifyHourly() {
   if (!Object.keys(reach).length) return;
   const out = [];
 
+  // Різдвяна листівка — запас, якщо разовий тригер о 17:00 не спрацював
+  if (day === '2026-12-24' && h >= 17 && h < NOTIFY_TO) { try { sendXmas(); } catch (err) { console.warn('xmas: ' + err); } }
+
   // Пʼятниця, 16:00 — подяка всім
-  if (dow === 5 && h === 16 && !props.getProperty('wish_' + day)) {
+  // (крім святкових вихідних 25.12.2026 і 01.01.2027)
+  const noWish = day === '2026-12-25' || day === '2027-01-01';
+  if (dow === 5 && h === 16 && !noWish && !props.getProperty('wish_' + day)) {
     props.setProperty('wish_' + day, '1');
     Object.keys(reach).forEach(code => out.push({ code: code, title: WISH_TG.title, body: WISH_TG.text + '\n\n' + WISH_TG.sign, tag: 'home' }));
   }
@@ -56,6 +61,37 @@ function notifyHourly() {
   }
 
   if (out.length) broadcast_(out);
+}
+
+/** Запустіть один раз (▶): ставить відправлення різдвяної листівки на 24.12.2026 о 17:00. Одразу нічого не надсилає. */
+function scheduleXmas() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'sendXmas') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('sendXmas').timeBased().at(new Date('2026-12-24T17:00:00+02:00')).create();
+  Logger.log('Листівку заплановано на 24.12.2026, 17:00');
+}
+
+/** Листівка «Дванадцять подяк» у Telegram — один раз, лише ввечері 24.12.2026. Скасувати: видалити тригер sendXmas і поставити XMAS_ON = false */
+const XMAS_ON = true;
+function sendXmas() {
+  const now = new Date();
+  if (!XMAS_ON || now < new Date('2026-12-24T16:55:00+02:00') || now > new Date('2026-12-24T20:00:00+02:00')) return;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    if (props.getProperty('xmas_2026')) return;
+    const blob = UrlFetchApp.fetch(APP_URL + 'img/xmas-2026.png').getBlob().setName('xmas-2026.png');   // помилка → повтор за годину
+    props.setProperty('xmas_2026', '1');
+    const staff = {};
+    allEmployees_().forEach(e => staff[e.code] = true);
+    let ok = 0;
+    Object.keys(tgChats_()).forEach(code => {
+      if (staff[code]) ok += tgPhoto_(code, blob, 'Дванадцять подяк 🎄',
+        'На Святвечір на столі дванадцять страв. А в мене для вас дванадцять подяк, по одній кожному відділу. Знайдіть свою.\n\n' +
+        'Світлого Святвечора і щасливого Різдва!\nВаша Олена Большакова', 'home');
+    });
+    Logger.log('Листівку надіслано: ' + ok);
+  } finally { lock.releaseLock(); }
 }
 
 /** Коди працівників, яким є куди надсилати: пристрій зі сповіщеннями або Telegram */
